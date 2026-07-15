@@ -6,17 +6,21 @@
     <AssemblyName>Crisphive</AssemblyName>
     <PackageId>Crisphive</PackageId>
     <OutputType>Library</OutputType>
-    <Authors>OpenAPI</Authors>
-    <Company>OpenAPI</Company>
-    <AssemblyTitle>OpenAPI Library</AssemblyTitle>
-    <Description>A library generated from a OpenAPI doc</Description>
-    <Copyright>No Copyright</Copyright>
+    <Authors>Crisphive</Authors>
+    <Company>Crisphive</Company>
+    <AssemblyTitle>Crisphive .NET SDK</AssemblyTitle>
+    <Description>Official .NET SDK for the Crisphive API. Typed access to the public /v1 API - customers, bookings, catalog, team and fleet.</Description>
+    <Copyright>Copyright (c) Crisphive</Copyright>
     <RootNamespace>Crisphive</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\Crisphive.xml</DocumentationFile>
     <RepositoryUrl>https://github.com/crisphive/crisphive-dotnet.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageReleaseNotes>Minor update</PackageReleaseNotes>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://docs.crisphive.com</PackageProjectUrl>
+    <PackageTags>crisphive;api;sdk</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>https://github.com/crisphive/crisphive-dotnet/releases</PackageReleaseNotes>
     <Nullable>annotations</Nullable>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>
@@ -28,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

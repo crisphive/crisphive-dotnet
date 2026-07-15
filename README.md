@@ -1,7 +1,7 @@
-# CrispHive .NET
+# Crisphive .NET
 
 The official .NET SDK for the
-[CrispHive API](https://docs.crisphive.com/).
+[Crisphive API](https://docs.crisphive.com/).
 
 Typed access to the public `/v1` API — customers, bookings, catalog, team and
 fleet.
@@ -19,7 +19,7 @@ dotnet add package Crisphive
 ## Authentication
 
 Every request is authenticated with a secret API key sent as a bearer token.
-Create keys from your CrispHive business dashboard. **The key prefix selects the
+Create keys from your Crisphive business dashboard. **The key prefix selects the
 data environment:**
 
 - `chsk_live_…` → live (production) data
@@ -74,7 +74,7 @@ never create a duplicate.
 ## Errors
 
 Non-2xx responses throw `ApiException`; inspect `e.ErrorCode` and `e.Message`
-for the CrispHive error code.
+for the Crisphive error code.
 
 ## Documentation
 
