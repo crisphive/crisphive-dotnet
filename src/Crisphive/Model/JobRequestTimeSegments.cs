@@ -39,8 +39,8 @@ namespace Crisphive.Model
         /// <param name="businessName">Business display name..</param>
         /// <param name="businessTimezone">IANA timezone of the business (business_time values render in this zone)..</param>
         /// <param name="customerTimezone">IANA timezone of the customer (customer-facing slot times render in this zone)..</param>
-        /// <param name="days">Offerable days in date order, each with its slot grid. Only slots with at least one feasible technician are offered..</param>
-        /// <param name="isSuggested">Reserved UI hint; currently always false..</param>
+        /// <param name="days">Offerable days in date order, each with its slot grid. Only future slots with at least one feasible technician are offered..</param>
+        /// <param name="isSuggested">True when the customer&#39;s originally chosen dates yield NO offerable slot — either they are already in the past, or no technician is available on them. &#x60;days&#x60; then holds fresh SUGGESTED days instead: the same time-of-day periods, scanned from the day after their last chosen date (never before today) across at most 7 days, offering the first 3 days that have availability (may be empty when nothing was found — tell the customer no alternative exists within the week). The FE should surface that their chosen dates didn&#39;t work out and these are new suggestions..</param>
         /// <param name="jobRequestId">Job identifier — the human-readable short code when present, else the job UUID..</param>
         /// <param name="timeSlotStepMinutes">Slot granularity in minutes (the arrival-window width). Defaults to the business&#39;s configured arrival window; clamped to 5-240..</param>
         public JobRequestTimeSegments(Guid businessId = default(Guid), string businessName = default(string), string businessTimezone = default(string), string customerTimezone = default(string), List<JobRequestTimeSegmentsDay> days = default(List<JobRequestTimeSegmentsDay>), bool isSuggested = default(bool), Guid jobRequestId = default(Guid), int timeSlotStepMinutes = default(int))
@@ -90,16 +90,16 @@ namespace Crisphive.Model
         public string CustomerTimezone { get; set; }
 
         /// <summary>
-        /// Offerable days in date order, each with its slot grid. Only slots with at least one feasible technician are offered.
+        /// Offerable days in date order, each with its slot grid. Only future slots with at least one feasible technician are offered.
         /// </summary>
-        /// <value>Offerable days in date order, each with its slot grid. Only slots with at least one feasible technician are offered.</value>
+        /// <value>Offerable days in date order, each with its slot grid. Only future slots with at least one feasible technician are offered.</value>
         [DataMember(Name = "days", EmitDefaultValue = false)]
         public List<JobRequestTimeSegmentsDay> Days { get; set; }
 
         /// <summary>
-        /// Reserved UI hint; currently always false.
+        /// True when the customer&#39;s originally chosen dates yield NO offerable slot — either they are already in the past, or no technician is available on them. &#x60;days&#x60; then holds fresh SUGGESTED days instead: the same time-of-day periods, scanned from the day after their last chosen date (never before today) across at most 7 days, offering the first 3 days that have availability (may be empty when nothing was found — tell the customer no alternative exists within the week). The FE should surface that their chosen dates didn&#39;t work out and these are new suggestions.
         /// </summary>
-        /// <value>Reserved UI hint; currently always false.</value>
+        /// <value>True when the customer&#39;s originally chosen dates yield NO offerable slot — either they are already in the past, or no technician is available on them. &#x60;days&#x60; then holds fresh SUGGESTED days instead: the same time-of-day periods, scanned from the day after their last chosen date (never before today) across at most 7 days, offering the first 3 days that have availability (may be empty when nothing was found — tell the customer no alternative exists within the week). The FE should surface that their chosen dates didn&#39;t work out and these are new suggestions.</value>
         [DataMember(Name = "is_suggested", EmitDefaultValue = true)]
         public bool IsSuggested { get; set; }
 

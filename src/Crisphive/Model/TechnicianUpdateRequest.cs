@@ -107,7 +107,7 @@ namespace Crisphive.Model
         /// <param name="fullName">The person&#39;s full display name. Required; max 255 chars. (required).</param>
         /// <param name="jobTitle">Display title..</param>
         /// <param name="joinDate">First working day (YYYY-MM-DD)..</param>
-        /// <param name="phone">At least one of phone/email is required..</param>
+        /// <param name="phone">Phone number in E.164 international format (&#x60;+16135550188&#x60;); a bare national number is rejected with PHONE_INVALID — see AddTechnicianReq.Phone. At least one of phone/email is required — enforced in the usecase; see the note on AddTechnicianReq.Phone for why no binding rule may decide it..</param>
         /// <param name="startLocationLat">Explicit day-start latitude in decimal degrees (-90..90); when set it wins over the address geocode..</param>
         /// <param name="startLocationLong">Explicit day-start longitude in decimal degrees (-180..180); when set it wins over the address geocode..</param>
         /// <param name="startLocationType">Day-start point: home or office; explicit coordinates win when set..</param>
@@ -174,9 +174,9 @@ namespace Crisphive.Model
         public DateOnly JoinDate { get; set; }
 
         /// <summary>
-        /// At least one of phone/email is required.
+        /// Phone number in E.164 international format (&#x60;+16135550188&#x60;); a bare national number is rejected with PHONE_INVALID — see AddTechnicianReq.Phone. At least one of phone/email is required — enforced in the usecase; see the note on AddTechnicianReq.Phone for why no binding rule may decide it.
         /// </summary>
-        /// <value>At least one of phone/email is required.</value>
+        /// <value>Phone number in E.164 international format (&#x60;+16135550188&#x60;); a bare national number is rejected with PHONE_INVALID — see AddTechnicianReq.Phone. At least one of phone/email is required — enforced in the usecase; see the note on AddTechnicianReq.Phone for why no binding rule may decide it.</value>
         [DataMember(Name = "phone", EmitDefaultValue = false)]
         public string Phone { get; set; }
 

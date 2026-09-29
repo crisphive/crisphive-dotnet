@@ -67,16 +67,24 @@ namespace Crisphive.Model
         /// </summary>
         /// <param name="businessId">UUID of the business that owns this job type..</param>
         /// <param name="createdAt">When the job type was created (RFC3339)..</param>
+        /// <param name="defaultDemobilizationMinutes">Default demobilization minutes applied with the default duration. Absent &#x3D; none..</param>
+        /// <param name="defaultDurationMinutes">Default work duration in minutes used when a quote omits job_duration_minutes. Absent &#x3D; no default: a quote for this type must send a duration..</param>
+        /// <param name="defaultMobilizationMinutes">Default mobilization minutes applied with the default duration. Absent &#x3D; none..</param>
         /// <param name="id">Job type UUID — the stable identifier used in every job-type endpoint..</param>
-        /// <param name="isSystem">True for platform-seeded system rows, which cannot be modified or deleted..</param>
+        /// <param name="isDefault">True for the business&#39;s DEFAULT job type (the seeded \&quot;General\&quot;): a job booked without a job_type_id gets it, and a job with no job type is quoted from its default bundle. It cannot be deleted or deactivated and its default duration cannot be cleared (it can be changed). Exactly one per business per environment (live and sandbox each have their own)..</param>
+        /// <param name="isSystem">True for platform-seeded system rows: their name and status cannot be modified and they cannot be deleted; their default quote bundle is editable..</param>
         /// <param name="name">Job type name, localized server-side to the request locale..</param>
         /// <param name="status">Lifecycle status. Inactive types remain on historical jobs but cannot be selected for new requests..</param>
         /// <param name="updatedAt">When the job type was last modified (RFC3339)..</param>
-        public JobType(Guid businessId = default(Guid), DateTime createdAt = default(DateTime), Guid id = default(Guid), bool isSystem = default(bool), string name = default(string), StatusEnum? status = default(StatusEnum?), DateTime updatedAt = default(DateTime))
+        public JobType(Guid businessId = default(Guid), DateTime createdAt = default(DateTime), int defaultDemobilizationMinutes = default(int), int defaultDurationMinutes = default(int), int defaultMobilizationMinutes = default(int), Guid id = default(Guid), bool isDefault = default(bool), bool isSystem = default(bool), string name = default(string), StatusEnum? status = default(StatusEnum?), DateTime updatedAt = default(DateTime))
         {
             this.BusinessId = businessId;
             this.CreatedAt = createdAt;
+            this.DefaultDemobilizationMinutes = defaultDemobilizationMinutes;
+            this.DefaultDurationMinutes = defaultDurationMinutes;
+            this.DefaultMobilizationMinutes = defaultMobilizationMinutes;
             this.Id = id;
+            this.IsDefault = isDefault;
             this.IsSystem = isSystem;
             this.Name = name;
             this.Status = status;
@@ -101,6 +109,36 @@ namespace Crisphive.Model
         public DateTime CreatedAt { get; set; }
 
         /// <summary>
+        /// Default demobilization minutes applied with the default duration. Absent &#x3D; none.
+        /// </summary>
+        /// <value>Default demobilization minutes applied with the default duration. Absent &#x3D; none.</value>
+        /*
+        <example>10</example>
+        */
+        [DataMember(Name = "default_demobilization_minutes", EmitDefaultValue = false)]
+        public int DefaultDemobilizationMinutes { get; set; }
+
+        /// <summary>
+        /// Default work duration in minutes used when a quote omits job_duration_minutes. Absent &#x3D; no default: a quote for this type must send a duration.
+        /// </summary>
+        /// <value>Default work duration in minutes used when a quote omits job_duration_minutes. Absent &#x3D; no default: a quote for this type must send a duration.</value>
+        /*
+        <example>90</example>
+        */
+        [DataMember(Name = "default_duration_minutes", EmitDefaultValue = false)]
+        public int DefaultDurationMinutes { get; set; }
+
+        /// <summary>
+        /// Default mobilization minutes applied with the default duration. Absent &#x3D; none.
+        /// </summary>
+        /// <value>Default mobilization minutes applied with the default duration. Absent &#x3D; none.</value>
+        /*
+        <example>15</example>
+        */
+        [DataMember(Name = "default_mobilization_minutes", EmitDefaultValue = false)]
+        public int DefaultMobilizationMinutes { get; set; }
+
+        /// <summary>
         /// Job type UUID — the stable identifier used in every job-type endpoint.
         /// </summary>
         /// <value>Job type UUID — the stable identifier used in every job-type endpoint.</value>
@@ -111,9 +149,19 @@ namespace Crisphive.Model
         public Guid Id { get; set; }
 
         /// <summary>
-        /// True for platform-seeded system rows, which cannot be modified or deleted.
+        /// True for the business&#39;s DEFAULT job type (the seeded \&quot;General\&quot;): a job booked without a job_type_id gets it, and a job with no job type is quoted from its default bundle. It cannot be deleted or deactivated and its default duration cannot be cleared (it can be changed). Exactly one per business per environment (live and sandbox each have their own).
         /// </summary>
-        /// <value>True for platform-seeded system rows, which cannot be modified or deleted.</value>
+        /// <value>True for the business&#39;s DEFAULT job type (the seeded \&quot;General\&quot;): a job booked without a job_type_id gets it, and a job with no job type is quoted from its default bundle. It cannot be deleted or deactivated and its default duration cannot be cleared (it can be changed). Exactly one per business per environment (live and sandbox each have their own).</value>
+        /*
+        <example>true</example>
+        */
+        [DataMember(Name = "is_default", EmitDefaultValue = true)]
+        public bool IsDefault { get; set; }
+
+        /// <summary>
+        /// True for platform-seeded system rows: their name and status cannot be modified and they cannot be deleted; their default quote bundle is editable.
+        /// </summary>
+        /// <value>True for platform-seeded system rows: their name and status cannot be modified and they cannot be deleted; their default quote bundle is editable.</value>
         /*
         <example>true</example>
         */
@@ -147,7 +195,11 @@ namespace Crisphive.Model
             sb.Append("class JobType {\n");
             sb.Append("  BusinessId: ").Append(BusinessId).Append("\n");
             sb.Append("  CreatedAt: ").Append(CreatedAt).Append("\n");
+            sb.Append("  DefaultDemobilizationMinutes: ").Append(DefaultDemobilizationMinutes).Append("\n");
+            sb.Append("  DefaultDurationMinutes: ").Append(DefaultDurationMinutes).Append("\n");
+            sb.Append("  DefaultMobilizationMinutes: ").Append(DefaultMobilizationMinutes).Append("\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
+            sb.Append("  IsDefault: ").Append(IsDefault).Append("\n");
             sb.Append("  IsSystem: ").Append(IsSystem).Append("\n");
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");

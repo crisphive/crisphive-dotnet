@@ -40,13 +40,17 @@ namespace Crisphive.Model
         /// <param name="phone">Phone number in the form it was supplied..</param>
         /// <param name="preferredTechnician">The technician this customer prefers, if one is set; otherwise null..</param>
         /// <param name="serviceArea">The service area this customer falls in, if resolved; otherwise null..</param>
-        public CustomerContact(CustomerAddress address = default(CustomerAddress), string email = default(string), string phone = default(string), Technician preferredTechnician = default(Technician), ServiceArea serviceArea = default(ServiceArea))
+        /// <param name="smsOptIn">True when the customer has explicitly consented to receive SMS. SMS notifications to this customer are suppressed while false..</param>
+        /// <param name="smsOptInAt">When SMS consent was granted (RFC3339); null when sms_opt_in is false..</param>
+        public CustomerContact(CustomerAddress address = default(CustomerAddress), string email = default(string), string phone = default(string), CustomerTechnicianRef preferredTechnician = default(CustomerTechnicianRef), CustomerServiceAreaRef serviceArea = default(CustomerServiceAreaRef), bool smsOptIn = default(bool), DateTime smsOptInAt = default(DateTime))
         {
             this.Address = address;
             this.Email = email;
             this.Phone = phone;
             this.PreferredTechnician = preferredTechnician;
             this.ServiceArea = serviceArea;
+            this.SmsOptIn = smsOptIn;
+            this.SmsOptInAt = smsOptInAt;
         }
 
         /// <summary>
@@ -75,14 +79,28 @@ namespace Crisphive.Model
         /// </summary>
         /// <value>The technician this customer prefers, if one is set; otherwise null.</value>
         [DataMember(Name = "preferred_technician", EmitDefaultValue = false)]
-        public Technician PreferredTechnician { get; set; }
+        public CustomerTechnicianRef PreferredTechnician { get; set; }
 
         /// <summary>
         /// The service area this customer falls in, if resolved; otherwise null.
         /// </summary>
         /// <value>The service area this customer falls in, if resolved; otherwise null.</value>
         [DataMember(Name = "service_area", EmitDefaultValue = false)]
-        public ServiceArea ServiceArea { get; set; }
+        public CustomerServiceAreaRef ServiceArea { get; set; }
+
+        /// <summary>
+        /// True when the customer has explicitly consented to receive SMS. SMS notifications to this customer are suppressed while false.
+        /// </summary>
+        /// <value>True when the customer has explicitly consented to receive SMS. SMS notifications to this customer are suppressed while false.</value>
+        [DataMember(Name = "sms_opt_in", EmitDefaultValue = true)]
+        public bool SmsOptIn { get; set; }
+
+        /// <summary>
+        /// When SMS consent was granted (RFC3339); null when sms_opt_in is false.
+        /// </summary>
+        /// <value>When SMS consent was granted (RFC3339); null when sms_opt_in is false.</value>
+        [DataMember(Name = "sms_opt_in_at", EmitDefaultValue = false)]
+        public DateTime SmsOptInAt { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -97,6 +115,8 @@ namespace Crisphive.Model
             sb.Append("  Phone: ").Append(Phone).Append("\n");
             sb.Append("  PreferredTechnician: ").Append(PreferredTechnician).Append("\n");
             sb.Append("  ServiceArea: ").Append(ServiceArea).Append("\n");
+            sb.Append("  SmsOptIn: ").Append(SmsOptIn).Append("\n");
+            sb.Append("  SmsOptInAt: ").Append(SmsOptInAt).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }

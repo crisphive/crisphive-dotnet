@@ -94,17 +94,19 @@ namespace Crisphive.Model
         /// <param name="id">Customer UUID..</param>
         /// <param name="lastRequestAt">When the customer last booked, or null if never (RFC3339)..</param>
         /// <param name="requestCount">Total number of job requests booked..</param>
+        /// <param name="smsOptIn">True when the customer has explicitly consented to receive SMS..</param>
         /// <param name="status">Lifecycle status..</param>
         /// <param name="tier">Loyalty tier..</param>
         /// <param name="uid">Your external reference for this customer. Optional..</param>
         /// <param name="updatedAt">When this record was last modified (RFC3339)..</param>
-        public CustomerListItem(DateTime deletedAt = default(DateTime), string fullName = default(string), Guid id = default(Guid), DateTime lastRequestAt = default(DateTime), int requestCount = default(int), StatusEnum? status = default(StatusEnum?), TierEnum? tier = default(TierEnum?), string uid = default(string), DateTime updatedAt = default(DateTime))
+        public CustomerListItem(DateTime deletedAt = default(DateTime), string fullName = default(string), Guid id = default(Guid), DateTime lastRequestAt = default(DateTime), int requestCount = default(int), bool smsOptIn = default(bool), StatusEnum? status = default(StatusEnum?), TierEnum? tier = default(TierEnum?), string uid = default(string), DateTime updatedAt = default(DateTime))
         {
             this.DeletedAt = deletedAt;
             this.FullName = fullName;
             this.Id = id;
             this.LastRequestAt = lastRequestAt;
             this.RequestCount = requestCount;
+            this.SmsOptIn = smsOptIn;
             this.Status = status;
             this.Tier = tier;
             this.Uid = uid;
@@ -147,6 +149,13 @@ namespace Crisphive.Model
         public int RequestCount { get; set; }
 
         /// <summary>
+        /// True when the customer has explicitly consented to receive SMS.
+        /// </summary>
+        /// <value>True when the customer has explicitly consented to receive SMS.</value>
+        [DataMember(Name = "sms_opt_in", EmitDefaultValue = true)]
+        public bool SmsOptIn { get; set; }
+
+        /// <summary>
         /// Your external reference for this customer. Optional.
         /// </summary>
         /// <value>Your external reference for this customer. Optional.</value>
@@ -173,6 +182,7 @@ namespace Crisphive.Model
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  LastRequestAt: ").Append(LastRequestAt).Append("\n");
             sb.Append("  RequestCount: ").Append(RequestCount).Append("\n");
+            sb.Append("  SmsOptIn: ").Append(SmsOptIn).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");
             sb.Append("  Tier: ").Append(Tier).Append("\n");
             sb.Append("  Uid: ").Append(Uid).Append("\n");

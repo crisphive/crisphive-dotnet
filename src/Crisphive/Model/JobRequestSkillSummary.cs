@@ -39,7 +39,7 @@ namespace Crisphive.Model
         /// <param name="categoryName">Category display name..</param>
         /// <param name="id">Skill UUID..</param>
         /// <param name="isActive">Whether the skill is currently active..</param>
-        /// <param name="name">Skill display name (resolved to the request locale)..</param>
+        /// <param name="name">Skill display name (canonical; skill names carry no locale translations, so this is NOT resolved to the request locale)..</param>
         public JobRequestSkillSummary(Guid categoryId = default(Guid), string categoryName = default(string), Guid id = default(Guid), bool isActive = default(bool), string name = default(string))
         {
             this.CategoryId = categoryId;
@@ -78,9 +78,9 @@ namespace Crisphive.Model
         public bool IsActive { get; set; }
 
         /// <summary>
-        /// Skill display name (resolved to the request locale).
+        /// Skill display name (canonical; skill names carry no locale translations, so this is NOT resolved to the request locale).
         /// </summary>
-        /// <value>Skill display name (resolved to the request locale).</value>
+        /// <value>Skill display name (canonical; skill names carry no locale translations, so this is NOT resolved to the request locale).</value>
         [DataMember(Name = "name", EmitDefaultValue = false)]
         public string Name { get; set; }
 

@@ -28,6 +28,50 @@ namespace Crisphive.Api
     {
         #region Synchronous Operations
         /// <summary>
+        /// Add a vehicle to the fleet
+        /// </summary>
+        /// <remarks>
+        /// Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateVehicle200Response</returns>
+        CreateVehicle200Response CreateVehicle(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?));
+
+        /// <summary>
+        /// Add a vehicle to the fleet
+        /// </summary>
+        /// <remarks>
+        /// Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateVehicle200Response</returns>
+        ApiResponse<CreateVehicle200Response> CreateVehicleWithHttpInfo(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?));
+        /// <summary>
+        /// Retire a vehicle from the fleet
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope DeleteVehicle(string id);
+
+        /// <summary>
+        /// Retire a vehicle from the fleet
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> DeleteVehicleWithHttpInfo(string id);
+        /// <summary>
         /// Get a vehicle
         /// </summary>
         /// <remarks>
@@ -77,6 +121,29 @@ namespace Crisphive.Api
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <returns>ApiResponse of ListVehicles200Response</returns>
         ApiResponse<ListVehicles200Response> ListVehiclesWithHttpInfo(int? page = default(int?), int? limit = default(int?), string? status = default(string?), string? keyword = default(string?), string? since = default(string?));
+        /// <summary>
+        /// Change a vehicle&#39;s details
+        /// </summary>
+        /// <remarks>
+        /// Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope UpdateVehicle(string id, VehicleUpdateRequest vehicleUpdateRequest);
+
+        /// <summary>
+        /// Change a vehicle&#39;s details
+        /// </summary>
+        /// <remarks>
+        /// Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> UpdateVehicleWithHttpInfo(string id, VehicleUpdateRequest vehicleUpdateRequest);
         #endregion Synchronous Operations
     }
 
@@ -86,6 +153,54 @@ namespace Crisphive.Api
     public interface IVehicleApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
+        /// <summary>
+        /// Add a vehicle to the fleet
+        /// </summary>
+        /// <remarks>
+        /// Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateVehicle200Response</returns>
+        System.Threading.Tasks.Task<CreateVehicle200Response> CreateVehicleAsync(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Add a vehicle to the fleet
+        /// </summary>
+        /// <remarks>
+        /// Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateVehicle200Response)</returns>
+        System.Threading.Tasks.Task<ApiResponse<CreateVehicle200Response>> CreateVehicleWithHttpInfoAsync(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Retire a vehicle from the fleet
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> DeleteVehicleAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Retire a vehicle from the fleet
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> DeleteVehicleWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         /// <summary>
         /// Get a vehicle
         /// </summary>
@@ -140,6 +255,31 @@ namespace Crisphive.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ListVehicles200Response)</returns>
         System.Threading.Tasks.Task<ApiResponse<ListVehicles200Response>> ListVehiclesWithHttpInfoAsync(int? page = default(int?), int? limit = default(int?), string? status = default(string?), string? keyword = default(string?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Change a vehicle&#39;s details
+        /// </summary>
+        /// <remarks>
+        /// Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> UpdateVehicleAsync(string id, VehicleUpdateRequest vehicleUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Change a vehicle&#39;s details
+        /// </summary>
+        /// <remarks>
+        /// Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> UpdateVehicleWithHttpInfoAsync(string id, VehicleUpdateRequest vehicleUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         #endregion Asynchronous Operations
     }
 
@@ -351,6 +491,274 @@ namespace Crisphive.Api
                 return _exceptionFactory;
             }
             set { _exceptionFactory = value; }
+        }
+
+        /// <summary>
+        /// Add a vehicle to the fleet Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateVehicle200Response</returns>
+        public CreateVehicle200Response CreateVehicle(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?))
+        {
+            Crisphive.Client.ApiResponse<CreateVehicle200Response> localVarResponse = CreateVehicleWithHttpInfo(vehicleCreateRequest, idempotencyKey);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Add a vehicle to the fleet Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateVehicle200Response</returns>
+        public Crisphive.Client.ApiResponse<CreateVehicle200Response> CreateVehicleWithHttpInfo(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?))
+        {
+            // verify the required parameter 'vehicleCreateRequest' is set
+            if (vehicleCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'vehicleCreateRequest' when calling VehicleApi->CreateVehicle");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = vehicleCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<CreateVehicle200Response>("/vehicles", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateVehicle", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Add a vehicle to the fleet Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateVehicle200Response</returns>
+        public async System.Threading.Tasks.Task<CreateVehicle200Response> CreateVehicleAsync(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<CreateVehicle200Response> localVarResponse = await CreateVehicleWithHttpInfoAsync(vehicleCreateRequest, idempotencyKey, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Add a vehicle to the fleet Registers a van, truck or car in the business&#39;s own fleet. Vehicles are what a confirmed job&#39;s crew travels in: at confirm, Crisphive auto-selects one vehicle for the whole crew from the lead technician&#39;s vehicles, then from unowned fleet vehicles, and blocks a vehicle already booked for an overlapping job.  &#x60;name&#x60; is the only required field, so a bulk fleet import needs nothing else; brand, model, year, plate_number, current_mileage and vehicle_type (van, truck or car) can be filled in later with updateVehicle. Names and plate numbers must be unique in the business (VEHICLE_DUPLICATE_NAME / VEHICLE_DUPLICATE_PLATE).  &#x60;owner_id&#x60; records who has CLAIMED the vehicle as their primary one. The owner must be a lead technician or a management role; a buddy- or float-tier profile is refused with VEHICLE_OWNER_TIER_NOT_ALLOWED, an unknown profile with VEHICLE_INVALID_OWNER. Deciding which vehicles a technician may USE is a separate relation: use replaceTechnicianVehicles for that, not this tool.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retried call replays the original response instead of creating a duplicate vehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="vehicleCreateRequest">Vehicle details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateVehicle200Response)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<CreateVehicle200Response>> CreateVehicleWithHttpInfoAsync(VehicleCreateRequest vehicleCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'vehicleCreateRequest' is set
+            if (vehicleCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'vehicleCreateRequest' when calling VehicleApi->CreateVehicle");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = vehicleCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<CreateVehicle200Response>("/vehicles", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateVehicle", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Retire a vehicle from the fleet Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope DeleteVehicle(string id)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = DeleteVehicleWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Retire a vehicle from the fleet Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> DeleteVehicleWithHttpInfo(string id)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling VehicleApi->DeleteVehicle");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ResponseEnvelope>("/vehicles/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteVehicle", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Retire a vehicle from the fleet Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> DeleteVehicleAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await DeleteVehicleWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Retire a vehicle from the fleet Soft-deletes the vehicle and, in the same transaction, removes it from every technician&#39;s vehicle list. It no longer appears in listVehicles or getVehicle and can no longer be auto-selected for a crew.  Jobs that referenced it keep the stored reference but no longer display an assigned vehicle, and upcoming jobs are NOT given a replacement automatically. Reach for this only when a vehicle leaves the fleet for good (sold, written off, off-lease). For a van that is merely in the workshop, set its &#x60;status&#x60; to maintenance with updateVehicle instead, so the record stays in the fleet and can be brought straight back.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> DeleteVehicleWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling VehicleApi->DeleteVehicle");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ResponseEnvelope>("/vehicles/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteVehicle", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
         }
 
         /// <summary>
@@ -647,6 +1055,149 @@ namespace Crisphive.Api
             if (this.ExceptionFactory != null)
             {
                 Exception _exception = this.ExceptionFactory("ListVehicles", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Change a vehicle&#39;s details Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope UpdateVehicle(string id, VehicleUpdateRequest vehicleUpdateRequest)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = UpdateVehicleWithHttpInfo(id, vehicleUpdateRequest);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Change a vehicle&#39;s details Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> UpdateVehicleWithHttpInfo(string id, VehicleUpdateRequest vehicleUpdateRequest)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling VehicleApi->UpdateVehicle");
+
+            // verify the required parameter 'vehicleUpdateRequest' is set
+            if (vehicleUpdateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'vehicleUpdateRequest' when calling VehicleApi->UpdateVehicle");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = vehicleUpdateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Put<ResponseEnvelope>("/vehicles/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("UpdateVehicle", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Change a vehicle&#39;s details Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> UpdateVehicleAsync(string id, VehicleUpdateRequest vehicleUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await UpdateVehicleWithHttpInfoAsync(id, vehicleUpdateRequest, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Change a vehicle&#39;s details Edits an existing fleet record in place; the vehicle id and the technicians who use it are untouched.  Partial update: omit a field to KEEP its current value, send \&quot;\&quot; to CLEAR an optional text field (brand, model, plate_number). Exceptions: &#x60;name&#x60; rejects \&quot;\&quot; because a vehicle must stay identifiable, and &#x60;vehicle_type&#x60; (van, truck, car) and &#x60;status&#x60; (inactive, idle, on_job, maintenance) must be valid enum values when present; an empty string there is a 400. &#x60;owner_id&#x60;: omit to keep the current owner, \&quot;\&quot; to unclaim, or a UUID to reassign; the new owner must be a lead or management profile (VEHICLE_OWNER_TIER_NOT_ALLOWED otherwise).  Use this for corrections and odometer updates, and set &#x60;status&#x60; to maintenance or inactive when a vehicle is temporarily out of service so it stays in the fleet. To change which technicians may use it, call replaceTechnicianVehicles; to take it out of the fleet for good, call deleteVehicle.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Vehicle ID</param>
+        /// <param name="vehicleUpdateRequest">Vehicle details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> UpdateVehicleWithHttpInfoAsync(string id, VehicleUpdateRequest vehicleUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling VehicleApi->UpdateVehicle");
+
+            // verify the required parameter 'vehicleUpdateRequest' is set
+            if (vehicleUpdateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'vehicleUpdateRequest' when calling VehicleApi->UpdateVehicle");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = vehicleUpdateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PutAsync<ResponseEnvelope>("/vehicles/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("UpdateVehicle", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

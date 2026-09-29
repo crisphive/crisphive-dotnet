@@ -67,10 +67,11 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestMovePreviewReq" /> class.
         /// </summary>
+        /// <param name="afterHoursOverride">AfterHoursOverride — drop the non-working-day rejection for a P0 whose technician the coordinator has already phoned. P0 only (JOB_REQUEST_AFTER_HOURS_REQUIRES_P0 otherwise), and the preview then carries an AFTER_HOURS warning. Commit must repeat what the preview was run with..</param>
         /// <param name="mode">Cascade mode for displaced jobs: overtime &#x3D; stay same-day (tech works late); next_day &#x3D; overflow rolls to the next working day. (required).</param>
         /// <param name="startAt">New start — business-local naive datetime, no offset. Must be in the future. (required).</param>
         /// <param name="technicianId">Target technician — may equal the current tech (pure time move) or differ (manual reassign). (required).</param>
-        public JobRequestMovePreviewReq(ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
+        public JobRequestMovePreviewReq(bool afterHoursOverride = default(bool), ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
         {
             this.Mode = mode;
             // to ensure "startAt" is required (not null)
@@ -80,7 +81,15 @@ namespace Crisphive.Model
             }
             this.StartAt = startAt;
             this.TechnicianId = technicianId;
+            this.AfterHoursOverride = afterHoursOverride;
         }
+
+        /// <summary>
+        /// AfterHoursOverride — drop the non-working-day rejection for a P0 whose technician the coordinator has already phoned. P0 only (JOB_REQUEST_AFTER_HOURS_REQUIRES_P0 otherwise), and the preview then carries an AFTER_HOURS warning. Commit must repeat what the preview was run with.
+        /// </summary>
+        /// <value>AfterHoursOverride — drop the non-working-day rejection for a P0 whose technician the coordinator has already phoned. P0 only (JOB_REQUEST_AFTER_HOURS_REQUIRES_P0 otherwise), and the preview then carries an AFTER_HOURS warning. Commit must repeat what the preview was run with.</value>
+        [DataMember(Name = "after_hours_override", EmitDefaultValue = true)]
+        public bool AfterHoursOverride { get; set; }
 
         /// <summary>
         /// New start — business-local naive datetime, no offset. Must be in the future.
@@ -107,6 +116,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestMovePreviewReq {\n");
+            sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  Mode: ").Append(Mode).Append("\n");
             sb.Append("  StartAt: ").Append(StartAt).Append("\n");
             sb.Append("  TechnicianId: ").Append(TechnicianId).Append("\n");

@@ -94,6 +94,7 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestEmergencyCommitRequest" /> class.
         /// </summary>
+        /// <param name="afterHoursOverride">Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject..</param>
         /// <param name="displacementMode">Fate of displaced jobs: reschedule (default) or reassign — must match the preview..</param>
         /// <param name="emergencyExpectedVersion">Optimistic-lock fence from the previewed job (0 &#x3D; fence on the server-read version)..</param>
         /// <param name="emergencyJobId">ID of the P0 job to insert. (required).</param>
@@ -101,7 +102,7 @@ namespace Crisphive.Model
         /// <param name="mode">Cascade mode: overtime | next_day (must match the preview). (required).</param>
         /// <param name="startAt">Desired start — business-local naive datetime, no offset. Must be in the future and match the preview. (required).</param>
         /// <param name="technicianId">Target technician (must belong to the business). (required).</param>
-        public JobRequestEmergencyCommitRequest(DisplacementModeEnum? displacementMode = default(DisplacementModeEnum?), int emergencyExpectedVersion = default(int), Guid emergencyJobId = default(Guid), List<Guid> expectedMoveIds = default(List<Guid>), ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
+        public JobRequestEmergencyCommitRequest(bool afterHoursOverride = default(bool), DisplacementModeEnum? displacementMode = default(DisplacementModeEnum?), int emergencyExpectedVersion = default(int), Guid emergencyJobId = default(Guid), List<Guid> expectedMoveIds = default(List<Guid>), ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
         {
             this.EmergencyJobId = emergencyJobId;
             this.Mode = mode;
@@ -112,10 +113,18 @@ namespace Crisphive.Model
             }
             this.StartAt = startAt;
             this.TechnicianId = technicianId;
+            this.AfterHoursOverride = afterHoursOverride;
             this.DisplacementMode = displacementMode;
             this.EmergencyExpectedVersion = emergencyExpectedVersion;
             this.ExpectedMoveIds = expectedMoveIds;
         }
+
+        /// <summary>
+        /// Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject.
+        /// </summary>
+        /// <value>Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject.</value>
+        [DataMember(Name = "after_hours_override", EmitDefaultValue = true)]
+        public bool AfterHoursOverride { get; set; }
 
         /// <summary>
         /// Optimistic-lock fence from the previewed job (0 &#x3D; fence on the server-read version).
@@ -163,6 +172,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestEmergencyCommitRequest {\n");
+            sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  DisplacementMode: ").Append(DisplacementMode).Append("\n");
             sb.Append("  EmergencyExpectedVersion: ").Append(EmergencyExpectedVersion).Append("\n");
             sb.Append("  EmergencyJobId: ").Append(EmergencyJobId).Append("\n");

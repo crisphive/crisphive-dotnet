@@ -43,7 +43,13 @@ namespace Crisphive.Model
             /// Enum AssignmentBroken for value: assignment_broken
             /// </summary>
             [EnumMember(Value = "assignment_broken")]
-            AssignmentBroken = 1
+            AssignmentBroken = 1,
+
+            /// <summary>
+            /// Enum CalendarConflict for value: calendar_conflict
+            /// </summary>
+            [EnumMember(Value = "calendar_conflict")]
+            CalendarConflict = 2
         }
 
 

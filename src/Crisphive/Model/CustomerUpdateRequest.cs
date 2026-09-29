@@ -33,9 +33,9 @@ namespace Crisphive.Model
     public partial class CustomerUpdateRequest : IValidatableObject
     {
         /// <summary>
-        /// Lifecycle status.
+        /// Lifecycle status. Omit to leave unchanged; \&quot;\&quot; is ignored.
         /// </summary>
-        /// <value>Lifecycle status.</value>
+        /// <value>Lifecycle status. Omit to leave unchanged; \&quot;\&quot; is ignored.</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum StatusEnum
         {
@@ -54,15 +54,15 @@ namespace Crisphive.Model
 
 
         /// <summary>
-        /// Lifecycle status.
+        /// Lifecycle status. Omit to leave unchanged; \&quot;\&quot; is ignored.
         /// </summary>
-        /// <value>Lifecycle status.</value>
+        /// <value>Lifecycle status. Omit to leave unchanged; \&quot;\&quot; is ignored.</value>
         [DataMember(Name = "status", EmitDefaultValue = false)]
         public StatusEnum? Status { get; set; }
         /// <summary>
-        /// Loyalty tier.
+        /// Loyalty tier. Omit to leave unchanged; \&quot;\&quot; is ignored (an enum has no empty member).
         /// </summary>
-        /// <value>Loyalty tier.</value>
+        /// <value>Loyalty tier. Omit to leave unchanged; \&quot;\&quot; is ignored (an enum has no empty member).</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum TierEnum
         {
@@ -81,101 +81,100 @@ namespace Crisphive.Model
 
 
         /// <summary>
-        /// Loyalty tier.
+        /// Loyalty tier. Omit to leave unchanged; \&quot;\&quot; is ignored (an enum has no empty member).
         /// </summary>
-        /// <value>Loyalty tier.</value>
+        /// <value>Loyalty tier. Omit to leave unchanged; \&quot;\&quot; is ignored (an enum has no empty member).</value>
         [DataMember(Name = "tier", EmitDefaultValue = false)]
         public TierEnum? Tier { get; set; }
         /// <summary>
         /// Initializes a new instance of the <see cref="CustomerUpdateRequest" /> class.
         /// </summary>
-        [JsonConstructorAttribute]
-        protected CustomerUpdateRequest() { }
-        /// <summary>
-        /// Initializes a new instance of the <see cref="CustomerUpdateRequest" /> class.
-        /// </summary>
-        /// <param name="address">Postal address and coordinates..</param>
-        /// <param name="email">Email address..</param>
-        /// <param name="fullName">Customer&#39;s full name. Required; max 255 chars. (required).</param>
-        /// <param name="notes">Free-form internal notes about the customer; max 4000 chars..</param>
-        /// <param name="phone">Phone number. 10–20 chars..</param>
-        /// <param name="preferredTechnicianId">UUID of the technician this customer prefers. Must belong to this business..</param>
-        /// <param name="serviceAreaId">UUID of the service area for this customer. Must belong to this business..</param>
-        /// <param name="status">Lifecycle status..</param>
-        /// <param name="tier">Loyalty tier..</param>
-        /// <param name="uid">Your external reference for this customer. Optional; max 32 chars..</param>
-        public CustomerUpdateRequest(CustomerAddressRequest address = default(CustomerAddressRequest), string email = default(string), string fullName = default(string), string notes = default(string), string phone = default(string), Guid preferredTechnicianId = default(Guid), Guid serviceAreaId = default(Guid), StatusEnum? status = default(StatusEnum?), TierEnum? tier = default(TierEnum?), string uid = default(string))
+        /// <param name="address">Postal address and coordinates. Omit the whole object to leave the stored address untouched; when present it REPLACES the address block..</param>
+        /// <param name="email">Email address. Omit to leave unchanged, \&quot;\&quot; to clear..</param>
+        /// <param name="fullName">Customer&#39;s full name. Omit to leave unchanged; an empty or blank value is ignored (a customer cannot be left nameless). Max 255 chars..</param>
+        /// <param name="notes">Free-form internal notes about the customer. Omit to leave unchanged, \&quot;\&quot; to clear; max 4000 chars..</param>
+        /// <param name="phone">Phone number in E.164 international format (&#x60;+16135550188&#x60;); a bare national number is rejected with PHONE_INVALID — see createCustomerReq.Phone. Omit to leave unchanged, \&quot;\&quot; to clear. 10–20 chars..</param>
+        /// <param name="preferredTechnicianId">UUID of the technician this customer prefers. Omit to leave unchanged, \&quot;\&quot; to clear. Must belong to this business..</param>
+        /// <param name="serviceAreaId">UUID of the service area for this customer. Omit to leave unchanged, \&quot;\&quot; to clear. Must belong to this business..</param>
+        /// <param name="smsOptIn">SMS consent, tri-state: omit/null &#x3D; leave unchanged; true &#x3D; grant (only when the customer explicitly consented — the original consent timestamp is preserved); false &#x3D; revoke (opt-out, stops SMS immediately)..</param>
+        /// <param name="status">Lifecycle status. Omit to leave unchanged; \&quot;\&quot; is ignored..</param>
+        /// <param name="tier">Loyalty tier. Omit to leave unchanged; \&quot;\&quot; is ignored (an enum has no empty member)..</param>
+        /// <param name="uid">Your external reference for this customer. Omit to leave unchanged, \&quot;\&quot; to clear. Max 32 chars..</param>
+        public CustomerUpdateRequest(CustomerAddressRequest address = default(CustomerAddressRequest), string email = default(string), string fullName = default(string), string notes = default(string), string phone = default(string), Guid preferredTechnicianId = default(Guid), Guid serviceAreaId = default(Guid), bool smsOptIn = default(bool), StatusEnum? status = default(StatusEnum?), TierEnum? tier = default(TierEnum?), string uid = default(string))
         {
-            // to ensure "fullName" is required (not null)
-            if (fullName == null)
-            {
-                throw new ArgumentNullException("fullName is a required property for CustomerUpdateRequest and cannot be null");
-            }
-            this.FullName = fullName;
             this.Address = address;
             this.Email = email;
+            this.FullName = fullName;
             this.Notes = notes;
             this.Phone = phone;
             this.PreferredTechnicianId = preferredTechnicianId;
             this.ServiceAreaId = serviceAreaId;
+            this.SmsOptIn = smsOptIn;
             this.Status = status;
             this.Tier = tier;
             this.Uid = uid;
         }
 
         /// <summary>
-        /// Postal address and coordinates.
+        /// Postal address and coordinates. Omit the whole object to leave the stored address untouched; when present it REPLACES the address block.
         /// </summary>
-        /// <value>Postal address and coordinates.</value>
+        /// <value>Postal address and coordinates. Omit the whole object to leave the stored address untouched; when present it REPLACES the address block.</value>
         [DataMember(Name = "address", EmitDefaultValue = false)]
         public CustomerAddressRequest Address { get; set; }
 
         /// <summary>
-        /// Email address.
+        /// Email address. Omit to leave unchanged, \&quot;\&quot; to clear.
         /// </summary>
-        /// <value>Email address.</value>
+        /// <value>Email address. Omit to leave unchanged, \&quot;\&quot; to clear.</value>
         [DataMember(Name = "email", EmitDefaultValue = false)]
         public string Email { get; set; }
 
         /// <summary>
-        /// Customer&#39;s full name. Required; max 255 chars.
+        /// Customer&#39;s full name. Omit to leave unchanged; an empty or blank value is ignored (a customer cannot be left nameless). Max 255 chars.
         /// </summary>
-        /// <value>Customer&#39;s full name. Required; max 255 chars.</value>
-        [DataMember(Name = "full_name", IsRequired = true, EmitDefaultValue = true)]
+        /// <value>Customer&#39;s full name. Omit to leave unchanged; an empty or blank value is ignored (a customer cannot be left nameless). Max 255 chars.</value>
+        [DataMember(Name = "full_name", EmitDefaultValue = false)]
         public string FullName { get; set; }
 
         /// <summary>
-        /// Free-form internal notes about the customer; max 4000 chars.
+        /// Free-form internal notes about the customer. Omit to leave unchanged, \&quot;\&quot; to clear; max 4000 chars.
         /// </summary>
-        /// <value>Free-form internal notes about the customer; max 4000 chars.</value>
+        /// <value>Free-form internal notes about the customer. Omit to leave unchanged, \&quot;\&quot; to clear; max 4000 chars.</value>
         [DataMember(Name = "notes", EmitDefaultValue = false)]
         public string Notes { get; set; }
 
         /// <summary>
-        /// Phone number. 10–20 chars.
+        /// Phone number in E.164 international format (&#x60;+16135550188&#x60;); a bare national number is rejected with PHONE_INVALID — see createCustomerReq.Phone. Omit to leave unchanged, \&quot;\&quot; to clear. 10–20 chars.
         /// </summary>
-        /// <value>Phone number. 10–20 chars.</value>
+        /// <value>Phone number in E.164 international format (&#x60;+16135550188&#x60;); a bare national number is rejected with PHONE_INVALID — see createCustomerReq.Phone. Omit to leave unchanged, \&quot;\&quot; to clear. 10–20 chars.</value>
         [DataMember(Name = "phone", EmitDefaultValue = false)]
         public string Phone { get; set; }
 
         /// <summary>
-        /// UUID of the technician this customer prefers. Must belong to this business.
+        /// UUID of the technician this customer prefers. Omit to leave unchanged, \&quot;\&quot; to clear. Must belong to this business.
         /// </summary>
-        /// <value>UUID of the technician this customer prefers. Must belong to this business.</value>
+        /// <value>UUID of the technician this customer prefers. Omit to leave unchanged, \&quot;\&quot; to clear. Must belong to this business.</value>
         [DataMember(Name = "preferred_technician_id", EmitDefaultValue = false)]
         public Guid PreferredTechnicianId { get; set; }
 
         /// <summary>
-        /// UUID of the service area for this customer. Must belong to this business.
+        /// UUID of the service area for this customer. Omit to leave unchanged, \&quot;\&quot; to clear. Must belong to this business.
         /// </summary>
-        /// <value>UUID of the service area for this customer. Must belong to this business.</value>
+        /// <value>UUID of the service area for this customer. Omit to leave unchanged, \&quot;\&quot; to clear. Must belong to this business.</value>
         [DataMember(Name = "service_area_id", EmitDefaultValue = false)]
         public Guid ServiceAreaId { get; set; }
 
         /// <summary>
-        /// Your external reference for this customer. Optional; max 32 chars.
+        /// SMS consent, tri-state: omit/null &#x3D; leave unchanged; true &#x3D; grant (only when the customer explicitly consented — the original consent timestamp is preserved); false &#x3D; revoke (opt-out, stops SMS immediately).
         /// </summary>
-        /// <value>Your external reference for this customer. Optional; max 32 chars.</value>
+        /// <value>SMS consent, tri-state: omit/null &#x3D; leave unchanged; true &#x3D; grant (only when the customer explicitly consented — the original consent timestamp is preserved); false &#x3D; revoke (opt-out, stops SMS immediately).</value>
+        [DataMember(Name = "sms_opt_in", EmitDefaultValue = true)]
+        public bool SmsOptIn { get; set; }
+
+        /// <summary>
+        /// Your external reference for this customer. Omit to leave unchanged, \&quot;\&quot; to clear. Max 32 chars.
+        /// </summary>
+        /// <value>Your external reference for this customer. Omit to leave unchanged, \&quot;\&quot; to clear. Max 32 chars.</value>
         [DataMember(Name = "uid", EmitDefaultValue = false)]
         public string Uid { get; set; }
 
@@ -194,6 +193,7 @@ namespace Crisphive.Model
             sb.Append("  Phone: ").Append(Phone).Append("\n");
             sb.Append("  PreferredTechnicianId: ").Append(PreferredTechnicianId).Append("\n");
             sb.Append("  ServiceAreaId: ").Append(ServiceAreaId).Append("\n");
+            sb.Append("  SmsOptIn: ").Append(SmsOptIn).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");
             sb.Append("  Tier: ").Append(Tier).Append("\n");
             sb.Append("  Uid: ").Append(Uid).Append("\n");

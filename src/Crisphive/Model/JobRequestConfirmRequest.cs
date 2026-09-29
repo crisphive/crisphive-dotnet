@@ -35,17 +35,26 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestConfirmRequest" /> class.
         /// </summary>
+        /// <param name="afterHoursOverride">AfterHoursOverride (BUSINESS confirm only): schedule this P0 outside the technician&#39;s working hours or approved time-off — you have phoned them and they agreed. Requires priority p0, a single-person job, and technician_id. Double-booking, service area, required skills and the lead-tier rule still reject. Deliberately NOT a binding-tag rule: gin evaluates tags before the handler, which would make the three AFTER_HOURS codes unreachable..</param>
         /// <param name="arrivalWindowMinutes">ArrivalWindowMinutes &#x3D; width (phút) của arrival-window ô khách bấm ở slot-picker (chính là time_slot_step_minutes, mặc định 30). Persist để post-confirm detail render lại đúng window. Optional; bounds ([5, 240], khớp slot-picker step) validate ở usecase — single authority, một error code (JOB_REQUEST_INVALID_INPUT)..</param>
-        /// <param name="scheduledAt">Chosen start time — business-local naive datetime, no offset (the business_time.datetime value from the time-segments picker). The server converts to UTC using the job&#39;s business timezone..</param>
+        /// <param name="scheduledAt">Chosen start time — business-local wall clock (the business_time.datetime value from the time-segments picker), converted to UTC against the job&#39;s business timezone. Seconds may be omitted and a space may replace the T. An offset is accepted only when it agrees with the business timezone; a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT naming what it means locally..</param>
         /// <param name="statusVersion">Optimistic-lock fence: the status_version from your last read. Omitted/0 &#x3D; fence on the row&#39;s current version (no race protection)..</param>
         /// <param name="technicianId">TechnicianID (BUSINESS confirm only — ignored on the customer surface): force-assign the job to this technician instead of the ranked auto-pick. Ranking is bypassed; feasibility (hours/time-off/geo/skills), the TierLead rule and the double-booking guard still apply — an infeasible forced tech rejects the confirm (P0 gets the displacement hint)..</param>
-        public JobRequestConfirmRequest(int arrivalWindowMinutes = default(int), string scheduledAt = default(string), int statusVersion = default(int), Guid technicianId = default(Guid))
+        public JobRequestConfirmRequest(bool afterHoursOverride = default(bool), int arrivalWindowMinutes = default(int), DateTime scheduledAt = default(DateTime), int statusVersion = default(int), Guid technicianId = default(Guid))
         {
+            this.AfterHoursOverride = afterHoursOverride;
             this.ArrivalWindowMinutes = arrivalWindowMinutes;
             this.ScheduledAt = scheduledAt;
             this.StatusVersion = statusVersion;
             this.TechnicianId = technicianId;
         }
+
+        /// <summary>
+        /// AfterHoursOverride (BUSINESS confirm only): schedule this P0 outside the technician&#39;s working hours or approved time-off — you have phoned them and they agreed. Requires priority p0, a single-person job, and technician_id. Double-booking, service area, required skills and the lead-tier rule still reject. Deliberately NOT a binding-tag rule: gin evaluates tags before the handler, which would make the three AFTER_HOURS codes unreachable.
+        /// </summary>
+        /// <value>AfterHoursOverride (BUSINESS confirm only): schedule this P0 outside the technician&#39;s working hours or approved time-off — you have phoned them and they agreed. Requires priority p0, a single-person job, and technician_id. Double-booking, service area, required skills and the lead-tier rule still reject. Deliberately NOT a binding-tag rule: gin evaluates tags before the handler, which would make the three AFTER_HOURS codes unreachable.</value>
+        [DataMember(Name = "after_hours_override", EmitDefaultValue = true)]
+        public bool AfterHoursOverride { get; set; }
 
         /// <summary>
         /// ArrivalWindowMinutes &#x3D; width (phút) của arrival-window ô khách bấm ở slot-picker (chính là time_slot_step_minutes, mặc định 30). Persist để post-confirm detail render lại đúng window. Optional; bounds ([5, 240], khớp slot-picker step) validate ở usecase — single authority, một error code (JOB_REQUEST_INVALID_INPUT).
@@ -55,14 +64,11 @@ namespace Crisphive.Model
         public int ArrivalWindowMinutes { get; set; }
 
         /// <summary>
-        /// Chosen start time — business-local naive datetime, no offset (the business_time.datetime value from the time-segments picker). The server converts to UTC using the job&#39;s business timezone.
+        /// Chosen start time — business-local wall clock (the business_time.datetime value from the time-segments picker), converted to UTC against the job&#39;s business timezone. Seconds may be omitted and a space may replace the T. An offset is accepted only when it agrees with the business timezone; a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT naming what it means locally.
         /// </summary>
-        /// <value>Chosen start time — business-local naive datetime, no offset (the business_time.datetime value from the time-segments picker). The server converts to UTC using the job&#39;s business timezone.</value>
-        /*
-        <example>2030-06-14T09:00:00</example>
-        */
+        /// <value>Chosen start time — business-local wall clock (the business_time.datetime value from the time-segments picker), converted to UTC against the job&#39;s business timezone. Seconds may be omitted and a space may replace the T. An offset is accepted only when it agrees with the business timezone; a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT naming what it means locally.</value>
         [DataMember(Name = "scheduled_at", EmitDefaultValue = false)]
-        public string ScheduledAt { get; set; }
+        public DateTime ScheduledAt { get; set; }
 
         /// <summary>
         /// Optimistic-lock fence: the status_version from your last read. Omitted/0 &#x3D; fence on the row&#39;s current version (no race protection).
@@ -89,6 +95,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestConfirmRequest {\n");
+            sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  ArrivalWindowMinutes: ").Append(ArrivalWindowMinutes).Append("\n");
             sb.Append("  ScheduledAt: ").Append(ScheduledAt).Append("\n");
             sb.Append("  StatusVersion: ").Append(StatusVersion).Append("\n");

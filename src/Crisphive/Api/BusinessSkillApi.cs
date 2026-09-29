@@ -28,6 +28,96 @@ namespace Crisphive.Api
     {
         #region Synchronous Operations
         /// <summary>
+        /// Create a skill
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateSkill200Response</returns>
+        CreateSkill200Response CreateSkill(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?));
+
+        /// <summary>
+        /// Create a skill
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateSkill200Response</returns>
+        ApiResponse<CreateSkill200Response> CreateSkillWithHttpInfo(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?));
+        /// <summary>
+        /// Create a skill category
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateSkillCategory200Response</returns>
+        CreateSkillCategory200Response CreateSkillCategory(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?));
+
+        /// <summary>
+        /// Create a skill category
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateSkillCategory200Response</returns>
+        ApiResponse<CreateSkillCategory200Response> CreateSkillCategoryWithHttpInfo(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?));
+        /// <summary>
+        /// Delete a skill
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope DeleteSkill(string id);
+
+        /// <summary>
+        /// Delete a skill
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> DeleteSkillWithHttpInfo(string id);
+        /// <summary>
+        /// Delete a skill category
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope DeleteSkillCategory(string id);
+
+        /// <summary>
+        /// Delete a skill category
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> DeleteSkillCategoryWithHttpInfo(string id);
+        /// <summary>
         /// List skill categories
         /// </summary>
         /// <remarks>
@@ -144,6 +234,29 @@ namespace Crisphive.Api
         /// <param name="technicianSkillsRequest">Full list of skill_ids (business_skills.id), 0–100 UUIDs</param>
         /// <returns>ApiResponse of ResponseEnvelope</returns>
         ApiResponse<ResponseEnvelope> ReplaceTechnicianSkillsWithHttpInfo(string id, TechnicianSkillsRequest technicianSkillsRequest);
+        /// <summary>
+        /// Update a skill
+        /// </summary>
+        /// <remarks>
+        /// Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope UpdateSkill(string id, SkillUpdateRequest skillUpdateRequest);
+
+        /// <summary>
+        /// Update a skill
+        /// </summary>
+        /// <remarks>
+        /// Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> UpdateSkillWithHttpInfo(string id, SkillUpdateRequest skillUpdateRequest);
         #endregion Synchronous Operations
     }
 
@@ -153,6 +266,104 @@ namespace Crisphive.Api
     public interface IBusinessSkillApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
+        /// <summary>
+        /// Create a skill
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateSkill200Response</returns>
+        System.Threading.Tasks.Task<CreateSkill200Response> CreateSkillAsync(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Create a skill
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateSkill200Response)</returns>
+        System.Threading.Tasks.Task<ApiResponse<CreateSkill200Response>> CreateSkillWithHttpInfoAsync(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Create a skill category
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateSkillCategory200Response</returns>
+        System.Threading.Tasks.Task<CreateSkillCategory200Response> CreateSkillCategoryAsync(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Create a skill category
+        /// </summary>
+        /// <remarks>
+        /// Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateSkillCategory200Response)</returns>
+        System.Threading.Tasks.Task<ApiResponse<CreateSkillCategory200Response>> CreateSkillCategoryWithHttpInfoAsync(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Delete a skill
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> DeleteSkillAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Delete a skill
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> DeleteSkillWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Delete a skill category
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> DeleteSkillCategoryAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Delete a skill category
+        /// </summary>
+        /// <remarks>
+        /// Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> DeleteSkillCategoryWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         /// <summary>
         /// List skill categories
         /// </summary>
@@ -280,6 +491,31 @@ namespace Crisphive.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
         System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> ReplaceTechnicianSkillsWithHttpInfoAsync(string id, TechnicianSkillsRequest technicianSkillsRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Update a skill
+        /// </summary>
+        /// <remarks>
+        /// Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> UpdateSkillAsync(string id, SkillUpdateRequest skillUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Update a skill
+        /// </summary>
+        /// <remarks>
+        /// Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> UpdateSkillWithHttpInfoAsync(string id, SkillUpdateRequest skillUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         #endregion Asynchronous Operations
     }
 
@@ -491,6 +727,556 @@ namespace Crisphive.Api
                 return _exceptionFactory;
             }
             set { _exceptionFactory = value; }
+        }
+
+        /// <summary>
+        /// Create a skill Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateSkill200Response</returns>
+        public CreateSkill200Response CreateSkill(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?))
+        {
+            Crisphive.Client.ApiResponse<CreateSkill200Response> localVarResponse = CreateSkillWithHttpInfo(id, skillCreateRequest, idempotencyKey);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Create a skill Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateSkill200Response</returns>
+        public Crisphive.Client.ApiResponse<CreateSkill200Response> CreateSkillWithHttpInfo(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->CreateSkill");
+
+            // verify the required parameter 'skillCreateRequest' is set
+            if (skillCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'skillCreateRequest' when calling BusinessSkillApi->CreateSkill");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = skillCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<CreateSkill200Response>("/skill-categories/{id}/skills", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateSkill", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Create a skill Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateSkill200Response</returns>
+        public async System.Threading.Tasks.Task<CreateSkill200Response> CreateSkillAsync(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<CreateSkill200Response> localVarResponse = await CreateSkillWithHttpInfoAsync(id, skillCreateRequest, idempotencyKey, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Create a skill Creates a skill under the given category. New skills are active by default. Skill names must be unique within their category.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="skillCreateRequest">Skill details (name max 200 chars, description max 4000 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateSkill200Response)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<CreateSkill200Response>> CreateSkillWithHttpInfoAsync(string id, SkillCreateRequest skillCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->CreateSkill");
+
+            // verify the required parameter 'skillCreateRequest' is set
+            if (skillCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'skillCreateRequest' when calling BusinessSkillApi->CreateSkill");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = skillCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<CreateSkill200Response>("/skill-categories/{id}/skills", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateSkill", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Create a skill category Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateSkillCategory200Response</returns>
+        public CreateSkillCategory200Response CreateSkillCategory(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?))
+        {
+            Crisphive.Client.ApiResponse<CreateSkillCategory200Response> localVarResponse = CreateSkillCategoryWithHttpInfo(skillCategoryCreateRequest, idempotencyKey);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Create a skill category Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateSkillCategory200Response</returns>
+        public Crisphive.Client.ApiResponse<CreateSkillCategory200Response> CreateSkillCategoryWithHttpInfo(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?))
+        {
+            // verify the required parameter 'skillCategoryCreateRequest' is set
+            if (skillCategoryCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'skillCategoryCreateRequest' when calling BusinessSkillApi->CreateSkillCategory");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = skillCategoryCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<CreateSkillCategory200Response>("/skill-categories", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateSkillCategory", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Create a skill category Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateSkillCategory200Response</returns>
+        public async System.Threading.Tasks.Task<CreateSkillCategory200Response> CreateSkillCategoryAsync(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<CreateSkillCategory200Response> localVarResponse = await CreateSkillCategoryWithHttpInfoAsync(skillCategoryCreateRequest, idempotencyKey, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Create a skill category Creates a skill category for the current business. Categories group skills (e.g. \&quot;Plumbing\&quot;, \&quot;Electrical\&quot;). Names must be unique within a business.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="skillCategoryCreateRequest">Category name (max 200 chars)</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateSkillCategory200Response)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<CreateSkillCategory200Response>> CreateSkillCategoryWithHttpInfoAsync(SkillCategoryCreateRequest skillCategoryCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'skillCategoryCreateRequest' is set
+            if (skillCategoryCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'skillCategoryCreateRequest' when calling BusinessSkillApi->CreateSkillCategory");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = skillCategoryCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<CreateSkillCategory200Response>("/skill-categories", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateSkillCategory", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a skill Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope DeleteSkill(string id)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = DeleteSkillWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a skill Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> DeleteSkillWithHttpInfo(string id)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->DeleteSkill");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ResponseEnvelope>("/skills/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteSkill", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a skill Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> DeleteSkillAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await DeleteSkillWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a skill Permanently deletes a skill. Returns SKILL_HAS_MEMBERS (409) if any active technicians are still assigned — unassign all technicians first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> DeleteSkillWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->DeleteSkill");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ResponseEnvelope>("/skills/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteSkill", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a skill category Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope DeleteSkillCategory(string id)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = DeleteSkillCategoryWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a skill category Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> DeleteSkillCategoryWithHttpInfo(string id)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->DeleteSkillCategory");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ResponseEnvelope>("/skill-categories/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteSkillCategory", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a skill category Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> DeleteSkillCategoryAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await DeleteSkillCategoryWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a skill category Permanently deletes a skill category. Returns SKILL_CATEGORY_NOT_EMPTY (409) if any skills still belong to the category — remove or move all skills first.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill category ID (UUID)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> DeleteSkillCategoryWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->DeleteSkillCategory");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ResponseEnvelope>("/skill-categories/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteSkillCategory", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
         }
 
         /// <summary>
@@ -1194,6 +1980,149 @@ namespace Crisphive.Api
             if (this.ExceptionFactory != null)
             {
                 Exception _exception = this.ExceptionFactory("ReplaceTechnicianSkills", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Update a skill Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope UpdateSkill(string id, SkillUpdateRequest skillUpdateRequest)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = UpdateSkillWithHttpInfo(id, skillUpdateRequest);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Update a skill Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> UpdateSkillWithHttpInfo(string id, SkillUpdateRequest skillUpdateRequest)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->UpdateSkill");
+
+            // verify the required parameter 'skillUpdateRequest' is set
+            if (skillUpdateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'skillUpdateRequest' when calling BusinessSkillApi->UpdateSkill");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = skillUpdateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Put<ResponseEnvelope>("/skills/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("UpdateSkill", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Update a skill Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> UpdateSkillAsync(string id, SkillUpdateRequest skillUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await UpdateSkillWithHttpInfoAsync(id, skillUpdateRequest, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Update a skill Updates a skill&#39;s name, description, and/or active status. &#x60;is_active&#x60; is optional — omit the field entirely to keep the current value; send &#x60;false&#x60; to deactivate or &#x60;true&#x60; to reactivate. Deactivating a skill prevents new technician assignments but does not remove existing ones.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Skill ID (UUID)</param>
+        /// <param name="skillUpdateRequest">Fields to update</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> UpdateSkillWithHttpInfoAsync(string id, SkillUpdateRequest skillUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling BusinessSkillApi->UpdateSkill");
+
+            // verify the required parameter 'skillUpdateRequest' is set
+            if (skillUpdateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'skillUpdateRequest' when calling BusinessSkillApi->UpdateSkill");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = skillUpdateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PutAsync<ResponseEnvelope>("/skills/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("UpdateSkill", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

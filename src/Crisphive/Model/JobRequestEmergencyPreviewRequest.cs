@@ -94,24 +94,28 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestEmergencyPreviewRequest" /> class.
         /// </summary>
+        /// <param name="afterHoursOverride">Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject..</param>
         /// <param name="displacementMode">Fate of displaced jobs: reschedule (default — pushed to later windows) or reassign (handed to another feasible technician at their ORIGINAL time; no-capacity jobs fall back to reschedule)..</param>
         /// <param name="emergencyJobId">ID of the P0 job to insert. (required).</param>
         /// <param name="mode">Cascade mode: overtime &#x3D; displaced jobs stay same-day (tech works late); next_day &#x3D; overflow rolls to the next working day. (required).</param>
-        /// <param name="startAt">Desired start — business-local naive datetime, no offset. Must be in the future. (required).</param>
+        /// <param name="startAt">Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future. (required).</param>
         /// <param name="technicianId">Target technician (must belong to the business). (required).</param>
-        public JobRequestEmergencyPreviewRequest(DisplacementModeEnum? displacementMode = default(DisplacementModeEnum?), Guid emergencyJobId = default(Guid), ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
+        public JobRequestEmergencyPreviewRequest(bool afterHoursOverride = default(bool), DisplacementModeEnum? displacementMode = default(DisplacementModeEnum?), Guid emergencyJobId = default(Guid), ModeEnum mode = default(ModeEnum), DateTime startAt = default(DateTime), Guid technicianId = default(Guid))
         {
             this.EmergencyJobId = emergencyJobId;
             this.Mode = mode;
-            // to ensure "startAt" is required (not null)
-            if (startAt == null)
-            {
-                throw new ArgumentNullException("startAt is a required property for JobRequestEmergencyPreviewRequest and cannot be null");
-            }
             this.StartAt = startAt;
             this.TechnicianId = technicianId;
+            this.AfterHoursOverride = afterHoursOverride;
             this.DisplacementMode = displacementMode;
         }
+
+        /// <summary>
+        /// Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject.
+        /// </summary>
+        /// <value>Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject.</value>
+        [DataMember(Name = "after_hours_override", EmitDefaultValue = true)]
+        public bool AfterHoursOverride { get; set; }
 
         /// <summary>
         /// ID of the P0 job to insert.
@@ -121,14 +125,11 @@ namespace Crisphive.Model
         public Guid EmergencyJobId { get; set; }
 
         /// <summary>
-        /// Desired start — business-local naive datetime, no offset. Must be in the future.
+        /// Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future.
         /// </summary>
-        /// <value>Desired start — business-local naive datetime, no offset. Must be in the future.</value>
-        /*
-        <example>2030-06-14T09:00:00</example>
-        */
+        /// <value>Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future.</value>
         [DataMember(Name = "start_at", IsRequired = true, EmitDefaultValue = true)]
-        public string StartAt { get; set; }
+        public DateTime StartAt { get; set; }
 
         /// <summary>
         /// Target technician (must belong to the business).
@@ -145,6 +146,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestEmergencyPreviewRequest {\n");
+            sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  DisplacementMode: ").Append(DisplacementMode).Append("\n");
             sb.Append("  EmergencyJobId: ").Append(EmergencyJobId).Append("\n");
             sb.Append("  Mode: ").Append(Mode).Append("\n");

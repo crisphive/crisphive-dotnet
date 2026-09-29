@@ -85,7 +85,7 @@ namespace Crisphive.Model
         /// <param name="customerId">UUID of an existing customer of this business to book the job for. Required. (required).</param>
         /// <param name="description">Free-text description of the work requested. Optional; max 2000 chars..</param>
         /// <param name="jobDates">Requested date(s) + period(s) the customer wants the job. At least one, up to 12. (required).</param>
-        /// <param name="jobTypeId">UUID of the job type to classify this job. Optional; null leaves the job unclassified..</param>
+        /// <param name="jobTypeId">UUID of the job type to classify this job. Optional: omitted, the business&#39;s DEFAULT job type (&#x60;is_default&#x60;, the seeded \&quot;General\&quot;) is used, so every new job has a type and can be quoted from its default duration..</param>
         /// <param name="priority">Scheduling priority. Optional; omitted bookings receive the business&#39;s default_priority setting (assignment settings, default p2). p0&#x3D;emergency (interrupt-driven insert), p1&#x3D;top (displaced only by p0), p2&#x3D;standard, p3&#x3D;deferrable (first candidate for displacement)..</param>
         /// <param name="skillIds">UUIDs of the skills the customer desires for this job. Optional; up to 20..</param>
         /// <param name="slaDeadline">SLA deadline (business-local naive datetime, e.g. \&quot;2030-06-14T17:00:00\&quot;). Optional; ONLY valid together with priority&#x3D;p1 — arms the auto-escalation clock (the job escalates to p0 as breach risk crosses the business&#39;s safety buffer). Must be in the future..</param>
@@ -127,9 +127,9 @@ namespace Crisphive.Model
         public List<JobRequestJobDateRequest> JobDates { get; set; }
 
         /// <summary>
-        /// UUID of the job type to classify this job. Optional; null leaves the job unclassified.
+        /// UUID of the job type to classify this job. Optional: omitted, the business&#39;s DEFAULT job type (&#x60;is_default&#x60;, the seeded \&quot;General\&quot;) is used, so every new job has a type and can be quoted from its default duration.
         /// </summary>
-        /// <value>UUID of the job type to classify this job. Optional; null leaves the job unclassified.</value>
+        /// <value>UUID of the job type to classify this job. Optional: omitted, the business&#39;s DEFAULT job type (&#x60;is_default&#x60;, the seeded \&quot;General\&quot;) is used, so every new job has a type and can be quoted from its default duration.</value>
         [DataMember(Name = "job_type_id", EmitDefaultValue = false)]
         public Guid JobTypeId { get; set; }
 

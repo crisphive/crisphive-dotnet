@@ -12,7 +12,7 @@
     <Description>Official .NET SDK for the Crisphive API. Typed access to the public /v1 API - customers, bookings, catalog, team and fleet.</Description>
     <Copyright>Copyright (c) Crisphive</Copyright>
     <RootNamespace>Crisphive</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\Crisphive.xml</DocumentationFile>
     <RepositoryUrl>https://github.com/crisphive/crisphive-dotnet.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>

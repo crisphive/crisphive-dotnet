@@ -67,22 +67,26 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestEmergencyCandidatesRequest" /> class.
         /// </summary>
+        /// <param name="afterHoursOverride">Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject..</param>
         /// <param name="emergencyJobId">ID of the P0 job to place. (required).</param>
         /// <param name="limit">Max candidates to return (default 5, max 10)..</param>
         /// <param name="mode">Cascade mode each candidate&#39;s displacement preview assumes: overtime &#x3D; displaced jobs stay same-day; next_day &#x3D; overflow rolls to the next working day. (required).</param>
-        /// <param name="startAt">Desired start — business-local naive datetime, no offset. Must be in the future. (required).</param>
-        public JobRequestEmergencyCandidatesRequest(Guid emergencyJobId = default(Guid), int limit = default(int), ModeEnum mode = default(ModeEnum), string startAt = default(string))
+        /// <param name="startAt">Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future. (required).</param>
+        public JobRequestEmergencyCandidatesRequest(bool afterHoursOverride = default(bool), Guid emergencyJobId = default(Guid), int limit = default(int), ModeEnum mode = default(ModeEnum), DateTime startAt = default(DateTime))
         {
             this.EmergencyJobId = emergencyJobId;
             this.Mode = mode;
-            // to ensure "startAt" is required (not null)
-            if (startAt == null)
-            {
-                throw new ArgumentNullException("startAt is a required property for JobRequestEmergencyCandidatesRequest and cannot be null");
-            }
             this.StartAt = startAt;
+            this.AfterHoursOverride = afterHoursOverride;
             this.Limit = limit;
         }
+
+        /// <summary>
+        /// Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject.
+        /// </summary>
+        /// <value>Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject.</value>
+        [DataMember(Name = "after_hours_override", EmitDefaultValue = true)]
+        public bool AfterHoursOverride { get; set; }
 
         /// <summary>
         /// ID of the P0 job to place.
@@ -99,14 +103,11 @@ namespace Crisphive.Model
         public int Limit { get; set; }
 
         /// <summary>
-        /// Desired start — business-local naive datetime, no offset. Must be in the future.
+        /// Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future.
         /// </summary>
-        /// <value>Desired start — business-local naive datetime, no offset. Must be in the future.</value>
-        /*
-        <example>2030-06-14T09:00:00</example>
-        */
+        /// <value>Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future.</value>
         [DataMember(Name = "start_at", IsRequired = true, EmitDefaultValue = true)]
-        public string StartAt { get; set; }
+        public DateTime StartAt { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -116,6 +117,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestEmergencyCandidatesRequest {\n");
+            sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  EmergencyJobId: ").Append(EmergencyJobId).Append("\n");
             sb.Append("  Limit: ").Append(Limit).Append("\n");
             sb.Append("  Mode: ").Append(Mode).Append("\n");

@@ -68,11 +68,12 @@ namespace Crisphive.Model
         /// <param name="emergencyJobId">ID of the inserted P0 job..</param>
         /// <param name="emergencyStart">Emergency visit window start (UTC)..</param>
         /// <param name="mode">Cascade mode the plan assumed (overtime | next_day)..</param>
+        /// <param name="reassignFallbacks">ReassignFallbacks: one entry per displaced job that reassign mode could NOT re-staff, and therefore left in days[].moves[] to be rescheduled. Empty in reschedule mode. Read this INSTEAD of inferring \&quot;nobody was free\&quot; from an empty reassignments[] — the two are different states (no fallbacks + empty reassignments means nothing was displaced at all)..</param>
         /// <param name="reassignments">Displaced jobs handed to an ALTERNATE technician at their original window (displacement_mode&#x3D;reassign; empty otherwise). Jobs that could not be re-staffed remain in days/total_moves (reschedule fallback)..</param>
         /// <param name="technicianId">Technician the emergency lands on..</param>
         /// <param name="totalMoves">Number of displaced jobs pushed to a later window..</param>
-        /// <param name="warnings">Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave)..</param>
-        public JobRequestEmergencyPlan(string businessTimezone = default(string), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), DateTime emergencyEnd = default(DateTime), Guid emergencyJobId = default(Guid), DateTime emergencyStart = default(DateTime), ModeEnum? mode = default(ModeEnum?), List<JobRequestRescheduleReassignment> reassignments = default(List<JobRequestRescheduleReassignment>), Guid technicianId = default(Guid), int totalMoves = default(int), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
+        /// <param name="warnings">Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave, CALENDAR_OVERLAP per displaced job landing on a personal calendar event)..</param>
+        public JobRequestEmergencyPlan(string businessTimezone = default(string), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), DateTime emergencyEnd = default(DateTime), Guid emergencyJobId = default(Guid), DateTime emergencyStart = default(DateTime), ModeEnum? mode = default(ModeEnum?), List<JobRequestReassignFallback> reassignFallbacks = default(List<JobRequestReassignFallback>), List<JobRequestRescheduleReassignment> reassignments = default(List<JobRequestRescheduleReassignment>), Guid technicianId = default(Guid), int totalMoves = default(int), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
         {
             this.BusinessTimezone = businessTimezone;
             this.Days = days;
@@ -80,6 +81,7 @@ namespace Crisphive.Model
             this.EmergencyJobId = emergencyJobId;
             this.EmergencyStart = emergencyStart;
             this.Mode = mode;
+            this.ReassignFallbacks = reassignFallbacks;
             this.Reassignments = reassignments;
             this.TechnicianId = technicianId;
             this.TotalMoves = totalMoves;
@@ -122,6 +124,13 @@ namespace Crisphive.Model
         public DateTime EmergencyStart { get; set; }
 
         /// <summary>
+        /// ReassignFallbacks: one entry per displaced job that reassign mode could NOT re-staff, and therefore left in days[].moves[] to be rescheduled. Empty in reschedule mode. Read this INSTEAD of inferring \&quot;nobody was free\&quot; from an empty reassignments[] — the two are different states (no fallbacks + empty reassignments means nothing was displaced at all).
+        /// </summary>
+        /// <value>ReassignFallbacks: one entry per displaced job that reassign mode could NOT re-staff, and therefore left in days[].moves[] to be rescheduled. Empty in reschedule mode. Read this INSTEAD of inferring \&quot;nobody was free\&quot; from an empty reassignments[] — the two are different states (no fallbacks + empty reassignments means nothing was displaced at all).</value>
+        [DataMember(Name = "reassign_fallbacks", EmitDefaultValue = false)]
+        public List<JobRequestReassignFallback> ReassignFallbacks { get; set; }
+
+        /// <summary>
         /// Displaced jobs handed to an ALTERNATE technician at their original window (displacement_mode&#x3D;reassign; empty otherwise). Jobs that could not be re-staffed remain in days/total_moves (reschedule fallback).
         /// </summary>
         /// <value>Displaced jobs handed to an ALTERNATE technician at their original window (displacement_mode&#x3D;reassign; empty otherwise). Jobs that could not be re-staffed remain in days/total_moves (reschedule fallback).</value>
@@ -143,9 +152,9 @@ namespace Crisphive.Model
         public int TotalMoves { get; set; }
 
         /// <summary>
-        /// Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave).
+        /// Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave, CALENDAR_OVERLAP per displaced job landing on a personal calendar event).
         /// </summary>
-        /// <value>Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave).</value>
+        /// <value>Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave, CALENDAR_OVERLAP per displaced job landing on a personal calendar event).</value>
         [DataMember(Name = "warnings", EmitDefaultValue = false)]
         public List<JobRequestMoveWarning> Warnings { get; set; }
 
@@ -163,6 +172,7 @@ namespace Crisphive.Model
             sb.Append("  EmergencyJobId: ").Append(EmergencyJobId).Append("\n");
             sb.Append("  EmergencyStart: ").Append(EmergencyStart).Append("\n");
             sb.Append("  Mode: ").Append(Mode).Append("\n");
+            sb.Append("  ReassignFallbacks: ").Append(ReassignFallbacks).Append("\n");
             sb.Append("  Reassignments: ").Append(Reassignments).Append("\n");
             sb.Append("  TechnicianId: ").Append(TechnicianId).Append("\n");
             sb.Append("  TotalMoves: ").Append(TotalMoves).Append("\n");

@@ -28,6 +28,50 @@ namespace Crisphive.Api
     {
         #region Synchronous Operations
         /// <summary>
+        /// Define a territory the business serves
+        /// </summary>
+        /// <remarks>
+        /// Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateServiceArea200Response</returns>
+        CreateServiceArea200Response CreateServiceArea(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?));
+
+        /// <summary>
+        /// Define a territory the business serves
+        /// </summary>
+        /// <remarks>
+        /// Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateServiceArea200Response</returns>
+        ApiResponse<CreateServiceArea200Response> CreateServiceAreaWithHttpInfo(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?));
+        /// <summary>
+        /// Stop serving a territory
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope DeleteServiceArea(string id);
+
+        /// <summary>
+        /// Stop serving a territory
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> DeleteServiceAreaWithHttpInfo(string id);
+        /// <summary>
         /// Get a service area
         /// </summary>
         /// <remarks>
@@ -71,6 +115,29 @@ namespace Crisphive.Api
         /// <param name="limit">Items per page (default 15, max 1000) (optional)</param>
         /// <returns>ApiResponse of ListServiceAreas200Response</returns>
         ApiResponse<ListServiceAreas200Response> ListServiceAreasWithHttpInfo(int? page = default(int?), int? limit = default(int?));
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary
+        /// </summary>
+        /// <remarks>
+        /// Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope UpdateServiceArea(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest);
+
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary
+        /// </summary>
+        /// <remarks>
+        /// Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> UpdateServiceAreaWithHttpInfo(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest);
         #endregion Synchronous Operations
     }
 
@@ -80,6 +147,54 @@ namespace Crisphive.Api
     public interface IServiceAreaApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
+        /// <summary>
+        /// Define a territory the business serves
+        /// </summary>
+        /// <remarks>
+        /// Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateServiceArea200Response</returns>
+        System.Threading.Tasks.Task<CreateServiceArea200Response> CreateServiceAreaAsync(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Define a territory the business serves
+        /// </summary>
+        /// <remarks>
+        /// Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateServiceArea200Response)</returns>
+        System.Threading.Tasks.Task<ApiResponse<CreateServiceArea200Response>> CreateServiceAreaWithHttpInfoAsync(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Stop serving a territory
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> DeleteServiceAreaAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Stop serving a territory
+        /// </summary>
+        /// <remarks>
+        /// Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> DeleteServiceAreaWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         /// <summary>
         /// Get a service area
         /// </summary>
@@ -128,6 +243,31 @@ namespace Crisphive.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ListServiceAreas200Response)</returns>
         System.Threading.Tasks.Task<ApiResponse<ListServiceAreas200Response>> ListServiceAreasWithHttpInfoAsync(int? page = default(int?), int? limit = default(int?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary
+        /// </summary>
+        /// <remarks>
+        /// Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> UpdateServiceAreaAsync(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary
+        /// </summary>
+        /// <remarks>
+        /// Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> UpdateServiceAreaWithHttpInfoAsync(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         #endregion Asynchronous Operations
     }
 
@@ -339,6 +479,274 @@ namespace Crisphive.Api
                 return _exceptionFactory;
             }
             set { _exceptionFactory = value; }
+        }
+
+        /// <summary>
+        /// Define a territory the business serves Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>CreateServiceArea200Response</returns>
+        public CreateServiceArea200Response CreateServiceArea(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?))
+        {
+            Crisphive.Client.ApiResponse<CreateServiceArea200Response> localVarResponse = CreateServiceAreaWithHttpInfo(serviceAreaCreateRequest, idempotencyKey);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Define a territory the business serves Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <returns>ApiResponse of CreateServiceArea200Response</returns>
+        public Crisphive.Client.ApiResponse<CreateServiceArea200Response> CreateServiceAreaWithHttpInfo(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?))
+        {
+            // verify the required parameter 'serviceAreaCreateRequest' is set
+            if (serviceAreaCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'serviceAreaCreateRequest' when calling ServiceAreaApi->CreateServiceArea");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = serviceAreaCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<CreateServiceArea200Response>("/service-areas", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateServiceArea", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Define a territory the business serves Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of CreateServiceArea200Response</returns>
+        public async System.Threading.Tasks.Task<CreateServiceArea200Response> CreateServiceAreaAsync(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<CreateServiceArea200Response> localVarResponse = await CreateServiceAreaWithHttpInfoAsync(serviceAreaCreateRequest, idempotencyKey, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Define a territory the business serves Creates a service area: a named region used as a HARD filter when deciding who can take a job. A technician assigned to no area covering the job&#39;s address is never offered by listNearbyTechnicians, listMatchingSlots or listCrewCandidates, and never auto-assigned at confirm, whatever their skills or availability say.  &#x60;name&#x60; is the only required field and must be unique (SERVICE_AREA_DUPLICATE_NAME). Coverage is matched two ways: with a &#x60;boundary&#x60; (GeoJSON polygon), a geocoded address must fall inside the polygon; without one, the area matches addresses by equality on its postal_code, city or district. A polygon is the precise option; the administrative fields are the fallback, and also what matches jobs whose address could not be geocoded. An invalid polygon is refused with SERVICE_AREA_INVALID_BOUNDARY.  Creating the area does not staff it. Assign technicians with replaceTechnicianServiceAreas, or pass &#x60;service_area_ids&#x60; to createTechnician.  Send an Idempotency-Key header (the &#x60;idempotency_key&#x60; argument over MCP) so a retry does not create a duplicate area.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="serviceAreaCreateRequest">Service area details</param>
+        /// <param name="idempotencyKey">Unique key making retries safe: a repeat send with the same key replays the original response (header Idempotent-Replayed: true) instead of re-running the operation. Reusing a key with a different body returns 422 IDEMPOTENCY_KEY_REUSE. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (CreateServiceArea200Response)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<CreateServiceArea200Response>> CreateServiceAreaWithHttpInfoAsync(ServiceAreaCreateRequest serviceAreaCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'serviceAreaCreateRequest' is set
+            if (serviceAreaCreateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'serviceAreaCreateRequest' when calling ServiceAreaApi->CreateServiceArea");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", Crisphive.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = serviceAreaCreateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<CreateServiceArea200Response>("/service-areas", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateServiceArea", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Stop serving a territory Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope DeleteServiceArea(string id)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = DeleteServiceAreaWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Stop serving a territory Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> DeleteServiceAreaWithHttpInfo(string id)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling ServiceAreaApi->DeleteServiceArea");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ResponseEnvelope>("/service-areas/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteServiceArea", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Stop serving a territory Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> DeleteServiceAreaAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await DeleteServiceAreaWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Stop serving a territory Soft-deletes the service area: it disappears from listServiceAreas and stops counting for coverage immediately. Technician assignments to it are left in place but no longer grant coverage.  The consequence is easy to underestimate: technicians whose only coverage was this area become unmatchable for addresses inside it. Jobs already assigned keep their technician, but any re-plan (reassign, board move, confirm of a pending job, the slot picker) can find no feasible crew there. Before deleting, re-check listCrewCandidates on upcoming jobs in that territory.  If you are reshaping coverage rather than withdrawing from it, edit the polygon or postal/city fields with updateServiceArea instead; that keeps the area and its technician assignments working.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> DeleteServiceAreaWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling ServiceAreaApi->DeleteServiceArea");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ResponseEnvelope>("/service-areas/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteServiceArea", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
         }
 
         /// <summary>
@@ -599,6 +1007,149 @@ namespace Crisphive.Api
             if (this.ExceptionFactory != null)
             {
                 Exception _exception = this.ExceptionFactory("ListServiceAreas", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope UpdateServiceArea(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = UpdateServiceAreaWithHttpInfo(id, serviceAreaUpdateRequest);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> UpdateServiceAreaWithHttpInfo(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling ServiceAreaApi->UpdateServiceArea");
+
+            // verify the required parameter 'serviceAreaUpdateRequest' is set
+            if (serviceAreaUpdateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'serviceAreaUpdateRequest' when calling ServiceAreaApi->UpdateServiceArea");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = serviceAreaUpdateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Put<ResponseEnvelope>("/service-areas/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("UpdateServiceArea", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> UpdateServiceAreaAsync(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await UpdateServiceAreaWithHttpInfoAsync(id, serviceAreaUpdateRequest, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Adjust a territory&#39;s details or its boundary Edits a service area in place, keeping its id and every technician already assigned to it.  Partial update: omit a field to keep it, send \&quot;\&quot; to clear an optional text field; &#x60;name&#x60; rejects \&quot;\&quot;. &#x60;boundary&#x60; is the one to watch: omitting it KEEPS the stored polygon, while sending one REPLACES it outright (no partial merge of geometry). This tool cannot remove a polygon once set.  A boundary or postal/city change takes effect for every NEW matching decision (quote checks, confirm, reassign, board moves, slot pickers), including for jobs already on the calendar when they are next re-planned. Jobs already assigned are not re-evaluated automatically, so after moving an edge, re-check listCrewCandidates on upcoming jobs near it.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Service Area ID</param>
+        /// <param name="serviceAreaUpdateRequest">Service area details</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> UpdateServiceAreaWithHttpInfoAsync(string id, ServiceAreaUpdateRequest serviceAreaUpdateRequest, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling ServiceAreaApi->UpdateServiceArea");
+
+            // verify the required parameter 'serviceAreaUpdateRequest' is set
+            if (serviceAreaUpdateRequest == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'serviceAreaUpdateRequest' when calling ServiceAreaApi->UpdateServiceArea");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = serviceAreaUpdateRequest;
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PutAsync<ResponseEnvelope>("/service-areas/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("UpdateServiceArea", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

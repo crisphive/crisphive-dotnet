@@ -67,13 +67,14 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestMoveCommitReq" /> class.
         /// </summary>
+        /// <param name="afterHoursOverride">AfterHoursOverride — drop the non-working-day rejection for a P0 whose technician the coordinator has already phoned. P0 only (JOB_REQUEST_AFTER_HOURS_REQUIRES_P0 otherwise), and the preview then carries an AFTER_HOURS warning. Commit must repeat what the preview was run with..</param>
         /// <param name="expectedMemberIds">ExpectedMemberIDs — crew moves only: the FULL member set the preview staffed (echo data.members[].technician_id). If the commit&#39;s re-plan would staff a DIFFERENT set (a previewed replacement got booked in the meantime), the commit is rejected with SCHEDULE_MOVE_PLAN_DRIFTED — crew swaps are never approved unseen. Omit to opt out..</param>
         /// <param name="expectedMoveIds">ExpectedMoveIDs — the displaced job IDs the preview returned (echo data.days[].moves[].job_id). Optional but RECOMMENDED: if the schedule changed so the commit would push a different set (e.g. a job booked onto the target tech since the preview), the commit is rejected with SCHEDULE_MOVE_PLAN_DRIFTED instead of silently pushing an unseen job..</param>
         /// <param name="expectedVersion">ExpectedVersion — the moved job&#39;s status_version from the preview (0 &#x3D; fence on the fresh plan-read value; negatives rejected)..</param>
         /// <param name="mode">Cascade mode: overtime | next_day (must match the preview). (required).</param>
         /// <param name="startAt">New start — business-local naive datetime, no offset. Must match the preview and be in the future. (required).</param>
         /// <param name="technicianId">Target technician (must match the preview). (required).</param>
-        public JobRequestMoveCommitReq(List<Guid> expectedMemberIds = default(List<Guid>), List<Guid> expectedMoveIds = default(List<Guid>), int expectedVersion = default(int), ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
+        public JobRequestMoveCommitReq(bool afterHoursOverride = default(bool), List<Guid> expectedMemberIds = default(List<Guid>), List<Guid> expectedMoveIds = default(List<Guid>), int expectedVersion = default(int), ModeEnum mode = default(ModeEnum), string startAt = default(string), Guid technicianId = default(Guid))
         {
             this.Mode = mode;
             // to ensure "startAt" is required (not null)
@@ -83,10 +84,18 @@ namespace Crisphive.Model
             }
             this.StartAt = startAt;
             this.TechnicianId = technicianId;
+            this.AfterHoursOverride = afterHoursOverride;
             this.ExpectedMemberIds = expectedMemberIds;
             this.ExpectedMoveIds = expectedMoveIds;
             this.ExpectedVersion = expectedVersion;
         }
+
+        /// <summary>
+        /// AfterHoursOverride — drop the non-working-day rejection for a P0 whose technician the coordinator has already phoned. P0 only (JOB_REQUEST_AFTER_HOURS_REQUIRES_P0 otherwise), and the preview then carries an AFTER_HOURS warning. Commit must repeat what the preview was run with.
+        /// </summary>
+        /// <value>AfterHoursOverride — drop the non-working-day rejection for a P0 whose technician the coordinator has already phoned. P0 only (JOB_REQUEST_AFTER_HOURS_REQUIRES_P0 otherwise), and the preview then carries an AFTER_HOURS warning. Commit must repeat what the preview was run with.</value>
+        [DataMember(Name = "after_hours_override", EmitDefaultValue = true)]
+        public bool AfterHoursOverride { get; set; }
 
         /// <summary>
         /// ExpectedMemberIDs — crew moves only: the FULL member set the preview staffed (echo data.members[].technician_id). If the commit&#39;s re-plan would staff a DIFFERENT set (a previewed replacement got booked in the meantime), the commit is rejected with SCHEDULE_MOVE_PLAN_DRIFTED — crew swaps are never approved unseen. Omit to opt out.
@@ -134,6 +143,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestMoveCommitReq {\n");
+            sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  ExpectedMemberIds: ").Append(ExpectedMemberIds).Append("\n");
             sb.Append("  ExpectedMoveIds: ").Append(ExpectedMoveIds).Append("\n");
             sb.Append("  ExpectedVersion: ").Append(ExpectedVersion).Append("\n");

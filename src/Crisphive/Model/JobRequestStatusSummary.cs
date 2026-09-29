@@ -35,7 +35,7 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestStatusSummary" /> class.
         /// </summary>
-        /// <param name="displayName">Status display name, resolved to the request locale..</param>
+        /// <param name="displayName">Status display name as authored on the workflow (canonical; NOT resolved to the request locale)..</param>
         /// <param name="key">Workflow status key (the business&#39;s workflow defines the set; first is always \&quot;booking\&quot;, last always \&quot;completed\&quot;)..</param>
         public JobRequestStatusSummary(string displayName = default(string), string key = default(string))
         {
@@ -44,9 +44,9 @@ namespace Crisphive.Model
         }
 
         /// <summary>
-        /// Status display name, resolved to the request locale.
+        /// Status display name as authored on the workflow (canonical; NOT resolved to the request locale).
         /// </summary>
-        /// <value>Status display name, resolved to the request locale.</value>
+        /// <value>Status display name as authored on the workflow (canonical; NOT resolved to the request locale).</value>
         [DataMember(Name = "display_name", EmitDefaultValue = false)]
         public string DisplayName { get; set; }
 

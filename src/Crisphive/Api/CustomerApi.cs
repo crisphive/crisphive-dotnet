@@ -99,7 +99,8 @@ namespace Crisphive.Api
         /// Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -108,7 +109,7 @@ namespace Crisphive.Api
         /// <param name="limit">Page size (default 15, max 1000) (optional)</param>
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <returns>ListCustomers200Response</returns>
-        ListCustomers200Response ListCustomers(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?));
+        ListCustomers200Response ListCustomers(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?));
 
         /// <summary>
         /// List customers
@@ -117,7 +118,8 @@ namespace Crisphive.Api
         /// Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -126,12 +128,12 @@ namespace Crisphive.Api
         /// <param name="limit">Page size (default 15, max 1000) (optional)</param>
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <returns>ApiResponse of ListCustomers200Response</returns>
-        ApiResponse<ListCustomers200Response> ListCustomersWithHttpInfo(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?));
+        ApiResponse<ListCustomers200Response> ListCustomersWithHttpInfo(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?));
         /// <summary>
         /// Update a customer
         /// </summary>
         /// <remarks>
-        /// Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -143,7 +145,7 @@ namespace Crisphive.Api
         /// Update a customer
         /// </summary>
         /// <remarks>
-        /// Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -237,7 +239,8 @@ namespace Crisphive.Api
         /// Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -247,7 +250,7 @@ namespace Crisphive.Api
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ListCustomers200Response</returns>
-        System.Threading.Tasks.Task<ListCustomers200Response> ListCustomersAsync(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<ListCustomers200Response> ListCustomersAsync(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
 
         /// <summary>
         /// List customers
@@ -256,7 +259,8 @@ namespace Crisphive.Api
         /// Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -266,12 +270,12 @@ namespace Crisphive.Api
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ListCustomers200Response)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ListCustomers200Response>> ListCustomersWithHttpInfoAsync(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        System.Threading.Tasks.Task<ApiResponse<ListCustomers200Response>> ListCustomersWithHttpInfoAsync(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         /// <summary>
         /// Update a customer
         /// </summary>
         /// <remarks>
-        /// Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -284,7 +288,7 @@ namespace Crisphive.Api
         /// Update a customer
         /// </summary>
         /// <remarks>
-        /// Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </remarks>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -904,7 +908,8 @@ namespace Crisphive.Api
         /// List customers Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -913,9 +918,9 @@ namespace Crisphive.Api
         /// <param name="limit">Page size (default 15, max 1000) (optional)</param>
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <returns>ListCustomers200Response</returns>
-        public ListCustomers200Response ListCustomers(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?))
+        public ListCustomers200Response ListCustomers(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?))
         {
-            Crisphive.Client.ApiResponse<ListCustomers200Response> localVarResponse = ListCustomersWithHttpInfo(q, tier, status, preferredTechnicianId, sort, page, limit, since);
+            Crisphive.Client.ApiResponse<ListCustomers200Response> localVarResponse = ListCustomersWithHttpInfo(q, phone, tier, status, preferredTechnicianId, sort, page, limit, since);
             return localVarResponse.Data;
         }
 
@@ -923,7 +928,8 @@ namespace Crisphive.Api
         /// List customers Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -932,7 +938,7 @@ namespace Crisphive.Api
         /// <param name="limit">Page size (default 15, max 1000) (optional)</param>
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <returns>ApiResponse of ListCustomers200Response</returns>
-        public Crisphive.Client.ApiResponse<ListCustomers200Response> ListCustomersWithHttpInfo(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?))
+        public Crisphive.Client.ApiResponse<ListCustomers200Response> ListCustomersWithHttpInfo(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?))
         {
             Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
 
@@ -953,6 +959,10 @@ namespace Crisphive.Api
             if (q != null)
             {
                 localVarRequestOptions.QueryParameters.Add(Crisphive.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (phone != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Crisphive.Client.ClientUtils.ParameterToMultiMap("", "phone", phone));
             }
             if (tier != null)
             {
@@ -1006,7 +1016,8 @@ namespace Crisphive.Api
         /// List customers Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -1016,9 +1027,9 @@ namespace Crisphive.Api
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ListCustomers200Response</returns>
-        public async System.Threading.Tasks.Task<ListCustomers200Response> ListCustomersAsync(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        public async System.Threading.Tasks.Task<ListCustomers200Response> ListCustomersAsync(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
         {
-            Crisphive.Client.ApiResponse<ListCustomers200Response> localVarResponse = await ListCustomersWithHttpInfoAsync(q, tier, status, preferredTechnicianId, sort, page, limit, since, cancellationToken).ConfigureAwait(false);
+            Crisphive.Client.ApiResponse<ListCustomers200Response> localVarResponse = await ListCustomersWithHttpInfoAsync(q, phone, tier, status, preferredTechnicianId, sort, page, limit, since, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1026,7 +1037,8 @@ namespace Crisphive.Api
         /// List customers Returns a paginated, searchable directory of the business&#39;s customer records — the customer database (CRM) behind every booking and work order. Supports the &#x60;since&#x60;/&#x60;next_since&#x60; cursor for incremental sync into an external CRM, ERP or marketing tool.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="q">Search name, UID, phone, email (optional)</param>
+        /// <param name="q">Fuzzy search over name, UID, phone, email (optional)</param>
+        /// <param name="phone">EXACT caller lookup by phone in E.164 with the leading + (e.g. +16135550188). Separators are stripped, so &#39;+1 (613) 555-0188&#39; works; a bare national number without a country code is refused with PHONE_INVALID. Use this rather than q to identify a caller — q is a substring match and can return the wrong person. (optional)</param>
         /// <param name="tier">Filter by tier: regular|vip (repeatable) (optional)</param>
         /// <param name="status">Filter by status: active|inactive (optional)</param>
         /// <param name="preferredTechnicianId">Filter by preferred technician UUID (optional)</param>
@@ -1036,7 +1048,7 @@ namespace Crisphive.Api
         /// <param name="since">RFC3339 cursor for short-polling; echo back next_since from prior response (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ListCustomers200Response)</returns>
-        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ListCustomers200Response>> ListCustomersWithHttpInfoAsync(string? q = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ListCustomers200Response>> ListCustomersWithHttpInfoAsync(string? q = default(string?), string? phone = default(string?), List<string>? tier = default(List<string>?), string? status = default(string?), string? preferredTechnicianId = default(string?), string? sort = default(string?), int? page = default(int?), int? limit = default(int?), string? since = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
         {
 
             Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
@@ -1059,6 +1071,10 @@ namespace Crisphive.Api
             if (q != null)
             {
                 localVarRequestOptions.QueryParameters.Add(Crisphive.Client.ClientUtils.ParameterToMultiMap("", "q", q));
+            }
+            if (phone != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(Crisphive.Client.ClientUtils.ParameterToMultiMap("", "phone", phone));
             }
             if (tier != null)
             {
@@ -1110,7 +1126,7 @@ namespace Crisphive.Api
         }
 
         /// <summary>
-        /// Update a customer Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// Update a customer PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -1123,7 +1139,7 @@ namespace Crisphive.Api
         }
 
         /// <summary>
-        /// Update a customer Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// Update a customer PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -1179,7 +1195,7 @@ namespace Crisphive.Api
         }
 
         /// <summary>
-        /// Update a customer Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// Update a customer PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>
@@ -1193,7 +1209,7 @@ namespace Crisphive.Api
         }
 
         /// <summary>
-        /// Update a customer Replaces mutable fields on a customer record — two-way CRM sync friendly (push changes from your system of record). Pass service_area_id&#x3D;\&quot;\&quot; to clear the service area. Address fields (including latitude/longitude) live under the nested &#x60;address&#x60; object.
+        /// Update a customer PARTIAL update — send only the fields you are changing; anything you OMIT is left exactly as stored (two-way CRM sync friendly: push one field from your system of record without re-sending the record). To CLEAR a field, send it as an empty string: uid, phone, email, notes, preferred_technician_id, service_area_id. &#x60;tier&#x60; and &#x60;status&#x60; are enums with no empty member, so an empty value there is ignored rather than stored. &#x60;full_name&#x60; cannot be set to empty. The nested &#x60;address&#x60; object is all-or-nothing: omit it to leave the stored address (and its coordinates) untouched; when present it REPLACES the whole block, and missing latitude/longitude are geocoded from the address. A customer must keep at least one contact channel — an update that would clear both phone and email is refused with PHONE_OR_EMAIL_REQUIRED.
         /// </summary>
         /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">Customer ID (UUID)</param>

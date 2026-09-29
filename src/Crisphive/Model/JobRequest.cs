@@ -90,6 +90,7 @@ namespace Crisphive.Model
         /// <param name="customerUrl">Ready-to-share customer URL embedding the magic token. Omitted if not issued..</param>
         /// <param name="deletedAt">When the job was soft-deleted (UTC); omitted unless deleted..</param>
         /// <param name="description">Free-text job description; null if none..</param>
+        /// <param name="distanceKm">Driving distance from the technician&#39;s start location to the job site, in kilometres. Detail reads only — omitted when unknown. Named _km to match distance_km on the nearby-technician and emergency-candidate DTOs..</param>
         /// <param name="id">Job request UUID..</param>
         /// <param name="jobTypeId">UUID of the job type, or null if unclassified..</param>
         /// <param name="jobTypeName">Job type display name (resolved to locale). Omitted if unclassified..</param>
@@ -107,7 +108,7 @@ namespace Crisphive.Model
         /// <param name="updatedAt">When the job was last modified (UTC)..</param>
         /// <param name="workflowId">UUID of the workflow snapshot driving this job&#39;s state machine..</param>
         /// <param name="workflowName">Workflow display name..</param>
-        public JobRequest(Dictionary<string, JobRequestActionAuditEntry> actionAudit = default(Dictionary<string, JobRequestActionAuditEntry>), JobRequestAddressSummary address = default(JobRequestAddressSummary), JobRequestArchiveSummary archive = default(JobRequestArchiveSummary), JobRequestAssignedVehicle assignedVehicle = default(JobRequestAssignedVehicle), JobRequestAssignmentSummary assignment = default(JobRequestAssignmentSummary), JobRequestAttentionSummary attention = default(JobRequestAttentionSummary), Guid businessId = default(Guid), DateTime completedAt = default(DateTime), Guid completedByUserId = default(Guid), DateTime createdAt = default(DateTime), List<JobRequestCrewMember> crew = default(List<JobRequestCrewMember>), JobRequestStatusSummary currentStatus = default(JobRequestStatusSummary), JobRequestCustomerSummary customer = default(JobRequestCustomerSummary), string customerUrl = default(string), DateTime deletedAt = default(DateTime), string description = default(string), Guid id = default(Guid), Guid jobTypeId = default(Guid), string jobTypeName = default(string), List<JobRequestActionSummary> nextActions = default(List<JobRequestActionSummary>), PriorityEnum? priority = default(PriorityEnum?), JobRequestQuoteSummary quote = default(JobRequestQuoteSummary), JobRequestRatingSummary rating = default(JobRequestRatingSummary), JobRequestSchedule schedule = default(JobRequestSchedule), string shortCode = default(string), List<JobRequestSkillSummary> skills = default(List<JobRequestSkillSummary>), DateTime slaDeadline = default(DateTime), DateTime slaEscalatedAt = default(DateTime), DateTime slaWarnedAt = default(DateTime), int statusVersion = default(int), DateTime updatedAt = default(DateTime), Guid workflowId = default(Guid), string workflowName = default(string))
+        public JobRequest(Dictionary<string, JobRequestActionAuditEntry> actionAudit = default(Dictionary<string, JobRequestActionAuditEntry>), JobRequestAddressSummary address = default(JobRequestAddressSummary), JobRequestArchiveSummary archive = default(JobRequestArchiveSummary), JobRequestAssignedVehicle assignedVehicle = default(JobRequestAssignedVehicle), JobRequestAssignmentSummary assignment = default(JobRequestAssignmentSummary), JobRequestAttentionSummary attention = default(JobRequestAttentionSummary), Guid businessId = default(Guid), DateTime completedAt = default(DateTime), Guid completedByUserId = default(Guid), DateTime createdAt = default(DateTime), List<JobRequestCrewMember> crew = default(List<JobRequestCrewMember>), JobRequestStatusSummary currentStatus = default(JobRequestStatusSummary), JobRequestCustomerSummary customer = default(JobRequestCustomerSummary), string customerUrl = default(string), DateTime deletedAt = default(DateTime), string description = default(string), decimal distanceKm = default(decimal), Guid id = default(Guid), Guid jobTypeId = default(Guid), string jobTypeName = default(string), List<JobRequestActionSummary> nextActions = default(List<JobRequestActionSummary>), PriorityEnum? priority = default(PriorityEnum?), JobRequestQuoteSummary quote = default(JobRequestQuoteSummary), JobRequestRatingSummary rating = default(JobRequestRatingSummary), JobRequestSchedule schedule = default(JobRequestSchedule), string shortCode = default(string), List<JobRequestSkillSummary> skills = default(List<JobRequestSkillSummary>), DateTime slaDeadline = default(DateTime), DateTime slaEscalatedAt = default(DateTime), DateTime slaWarnedAt = default(DateTime), int statusVersion = default(int), DateTime updatedAt = default(DateTime), Guid workflowId = default(Guid), string workflowName = default(string))
         {
             this.ActionAudit = actionAudit;
             this.Address = address;
@@ -125,6 +126,7 @@ namespace Crisphive.Model
             this.CustomerUrl = customerUrl;
             this.DeletedAt = deletedAt;
             this.Description = description;
+            this.DistanceKm = distanceKm;
             this.Id = id;
             this.JobTypeId = jobTypeId;
             this.JobTypeName = jobTypeName;
@@ -255,6 +257,13 @@ namespace Crisphive.Model
         /// <value>Free-text job description; null if none.</value>
         [DataMember(Name = "description", EmitDefaultValue = false)]
         public string Description { get; set; }
+
+        /// <summary>
+        /// Driving distance from the technician&#39;s start location to the job site, in kilometres. Detail reads only — omitted when unknown. Named _km to match distance_km on the nearby-technician and emergency-candidate DTOs.
+        /// </summary>
+        /// <value>Driving distance from the technician&#39;s start location to the job site, in kilometres. Detail reads only — omitted when unknown. Named _km to match distance_km on the nearby-technician and emergency-candidate DTOs.</value>
+        [DataMember(Name = "distance_km", EmitDefaultValue = false)]
+        public decimal DistanceKm { get; set; }
 
         /// <summary>
         /// Job request UUID.
@@ -392,6 +401,7 @@ namespace Crisphive.Model
             sb.Append("  CustomerUrl: ").Append(CustomerUrl).Append("\n");
             sb.Append("  DeletedAt: ").Append(DeletedAt).Append("\n");
             sb.Append("  Description: ").Append(Description).Append("\n");
+            sb.Append("  DistanceKm: ").Append(DistanceKm).Append("\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  JobTypeId: ").Append(JobTypeId).Append("\n");
             sb.Append("  JobTypeName: ").Append(JobTypeName).Append("\n");

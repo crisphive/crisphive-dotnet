@@ -70,12 +70,13 @@ namespace Crisphive.Model
         /// <param name="address">Postal address and coordinates..</param>
         /// <param name="email">Email address. Optional, but at least one of phone/email is required..</param>
         /// <param name="fullName">Customer&#39;s full name. Required; max 255 chars. (required).</param>
-        /// <param name="phone">Phone number. Optional, but at least one of phone/email is required; 10–20 chars..</param>
+        /// <param name="phone">Phone number in E.164 international format: a leading &#x60;+&#x60; and the country code, e.g. &#x60;+16135550188&#x60;. A bare national number (&#x60;6135550188&#x60;) is REJECTED with PHONE_INVALID — there is no default region to guess the country from. Separators (spaces, dashes, parentheses) are stripped before validation. Optional, but at least one of phone/email is required; 10–20 chars..</param>
         /// <param name="preferredTechnicianId">UUID of the technician this customer prefers. Must belong to this business..</param>
         /// <param name="serviceAreaId">UUID of the service area for this customer. Must belong to this business..</param>
+        /// <param name="smsOptIn">SMS consent: set true ONLY when the customer explicitly agreed to receive SMS (e.g. ticked a non-pre-checked consent box, or gave verbal/written consent you keep a record of). SMS notifications are suppressed while false..</param>
         /// <param name="tier">Loyalty tier. Defaults to \&quot;regular\&quot; if omitted..</param>
         /// <param name="uid">Your external reference for this customer (your own system&#39;s ID). Optional; max 32 chars..</param>
-        public CustomerCreateRequest(CustomerAddressRequest address = default(CustomerAddressRequest), string email = default(string), string fullName = default(string), string phone = default(string), Guid preferredTechnicianId = default(Guid), Guid serviceAreaId = default(Guid), TierEnum? tier = default(TierEnum?), string uid = default(string))
+        public CustomerCreateRequest(CustomerAddressRequest address = default(CustomerAddressRequest), string email = default(string), string fullName = default(string), string phone = default(string), Guid preferredTechnicianId = default(Guid), Guid serviceAreaId = default(Guid), bool smsOptIn = default(bool), TierEnum? tier = default(TierEnum?), string uid = default(string))
         {
             // to ensure "fullName" is required (not null)
             if (fullName == null)
@@ -88,6 +89,7 @@ namespace Crisphive.Model
             this.Phone = phone;
             this.PreferredTechnicianId = preferredTechnicianId;
             this.ServiceAreaId = serviceAreaId;
+            this.SmsOptIn = smsOptIn;
             this.Tier = tier;
             this.Uid = uid;
         }
@@ -114,9 +116,9 @@ namespace Crisphive.Model
         public string FullName { get; set; }
 
         /// <summary>
-        /// Phone number. Optional, but at least one of phone/email is required; 10–20 chars.
+        /// Phone number in E.164 international format: a leading &#x60;+&#x60; and the country code, e.g. &#x60;+16135550188&#x60;. A bare national number (&#x60;6135550188&#x60;) is REJECTED with PHONE_INVALID — there is no default region to guess the country from. Separators (spaces, dashes, parentheses) are stripped before validation. Optional, but at least one of phone/email is required; 10–20 chars.
         /// </summary>
-        /// <value>Phone number. Optional, but at least one of phone/email is required; 10–20 chars.</value>
+        /// <value>Phone number in E.164 international format: a leading &#x60;+&#x60; and the country code, e.g. &#x60;+16135550188&#x60;. A bare national number (&#x60;6135550188&#x60;) is REJECTED with PHONE_INVALID — there is no default region to guess the country from. Separators (spaces, dashes, parentheses) are stripped before validation. Optional, but at least one of phone/email is required; 10–20 chars.</value>
         [DataMember(Name = "phone", EmitDefaultValue = false)]
         public string Phone { get; set; }
 
@@ -133,6 +135,13 @@ namespace Crisphive.Model
         /// <value>UUID of the service area for this customer. Must belong to this business.</value>
         [DataMember(Name = "service_area_id", EmitDefaultValue = false)]
         public Guid ServiceAreaId { get; set; }
+
+        /// <summary>
+        /// SMS consent: set true ONLY when the customer explicitly agreed to receive SMS (e.g. ticked a non-pre-checked consent box, or gave verbal/written consent you keep a record of). SMS notifications are suppressed while false.
+        /// </summary>
+        /// <value>SMS consent: set true ONLY when the customer explicitly agreed to receive SMS (e.g. ticked a non-pre-checked consent box, or gave verbal/written consent you keep a record of). SMS notifications are suppressed while false.</value>
+        [DataMember(Name = "sms_opt_in", EmitDefaultValue = true)]
+        public bool SmsOptIn { get; set; }
 
         /// <summary>
         /// Your external reference for this customer (your own system&#39;s ID). Optional; max 32 chars.
@@ -155,6 +164,7 @@ namespace Crisphive.Model
             sb.Append("  Phone: ").Append(Phone).Append("\n");
             sb.Append("  PreferredTechnicianId: ").Append(PreferredTechnicianId).Append("\n");
             sb.Append("  ServiceAreaId: ").Append(ServiceAreaId).Append("\n");
+            sb.Append("  SmsOptIn: ").Append(SmsOptIn).Append("\n");
             sb.Append("  Tier: ").Append(Tier).Append("\n");
             sb.Append("  Uid: ").Append(Uid).Append("\n");
             sb.Append("}\n");

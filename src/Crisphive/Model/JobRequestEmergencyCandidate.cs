@@ -44,7 +44,8 @@ namespace Crisphive.Model
         /// <param name="totalMoves">How many jobs choosing this tech would push (0 &#x3D; free slot)..</param>
         /// <param name="totalScore">Smart-assign engine ranking score (higher &#x3D; better fit)..</param>
         /// <param name="travelMinutes">ETA estimate in minutes from the tech&#39;s start location to the site — static origin (no live GPS), rank hint not a promise..</param>
-        public JobRequestEmergencyCandidate(int bookedMinutes = default(int), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), decimal distanceKm = default(decimal), string fullName = default(string), int matchedSkills = default(int), Guid technicianId = default(Guid), int totalMoves = default(int), decimal totalScore = default(decimal), decimal travelMinutes = default(decimal))
+        /// <param name="warnings">Per-technician warnings, e.g. TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting)..</param>
+        public JobRequestEmergencyCandidate(int bookedMinutes = default(int), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), decimal distanceKm = default(decimal), string fullName = default(string), int matchedSkills = default(int), Guid technicianId = default(Guid), int totalMoves = default(int), decimal totalScore = default(decimal), decimal travelMinutes = default(decimal), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
         {
             this.BookedMinutes = bookedMinutes;
             this.Days = days;
@@ -55,6 +56,7 @@ namespace Crisphive.Model
             this.TotalMoves = totalMoves;
             this.TotalScore = totalScore;
             this.TravelMinutes = travelMinutes;
+            this.Warnings = warnings;
         }
 
         /// <summary>
@@ -121,6 +123,13 @@ namespace Crisphive.Model
         public decimal TravelMinutes { get; set; }
 
         /// <summary>
+        /// Per-technician warnings, e.g. TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting).
+        /// </summary>
+        /// <value>Per-technician warnings, e.g. TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting).</value>
+        [DataMember(Name = "warnings", EmitDefaultValue = false)]
+        public List<JobRequestMoveWarning> Warnings { get; set; }
+
+        /// <summary>
         /// Returns the string presentation of the object
         /// </summary>
         /// <returns>String presentation of the object</returns>
@@ -137,6 +146,7 @@ namespace Crisphive.Model
             sb.Append("  TotalMoves: ").Append(TotalMoves).Append("\n");
             sb.Append("  TotalScore: ").Append(TotalScore).Append("\n");
             sb.Append("  TravelMinutes: ").Append(TravelMinutes).Append("\n");
+            sb.Append("  Warnings: ").Append(Warnings).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }

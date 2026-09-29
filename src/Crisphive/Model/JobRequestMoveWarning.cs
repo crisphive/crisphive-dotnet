@@ -33,62 +33,80 @@ namespace Crisphive.Model
     public partial class JobRequestMoveWarning : IValidatableObject
     {
         /// <summary>
-        /// Warning kind: TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | VEHICLE_CONFLICT.
+        /// Warning kind: MOVED_OUTSIDE_WINDOW | TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | CALENDAR_OVERLAP | VEHICLE_CONFLICT | AFTER_HOURS.  CALENDAR_OVERLAP is a SEPARATE value from TIME_OFF_OVERLAP on purpose: approved time off is a record the coordinator can open, a personal calendar event is one we cannot see at all.
         /// </summary>
-        /// <value>Warning kind: TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | VEHICLE_CONFLICT.</value>
+        /// <value>Warning kind: MOVED_OUTSIDE_WINDOW | TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | CALENDAR_OVERLAP | VEHICLE_CONFLICT | AFTER_HOURS.  CALENDAR_OVERLAP is a SEPARATE value from TIME_OFF_OVERLAP on purpose: approved time off is a record the coordinator can open, a personal calendar event is one we cannot see at all.</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum CodeEnum
         {
             /// <summary>
+            /// Enum MOVEDOUTSIDEWINDOW for value: MOVED_OUTSIDE_WINDOW
+            /// </summary>
+            [EnumMember(Value = "MOVED_OUTSIDE_WINDOW")]
+            MOVEDOUTSIDEWINDOW = 1,
+
+            /// <summary>
             /// Enum TECHNOTFEASIBLE for value: TECH_NOT_FEASIBLE
             /// </summary>
             [EnumMember(Value = "TECH_NOT_FEASIBLE")]
-            TECHNOTFEASIBLE = 1,
+            TECHNOTFEASIBLE = 2,
 
             /// <summary>
             /// Enum PUSHEDOUTSIDEWINDOW for value: PUSHED_OUTSIDE_WINDOW
             /// </summary>
             [EnumMember(Value = "PUSHED_OUTSIDE_WINDOW")]
-            PUSHEDOUTSIDEWINDOW = 2,
+            PUSHEDOUTSIDEWINDOW = 3,
 
             /// <summary>
             /// Enum OVERTIME for value: OVERTIME
             /// </summary>
             [EnumMember(Value = "OVERTIME")]
-            OVERTIME = 3,
+            OVERTIME = 4,
 
             /// <summary>
             /// Enum TIMEOFFOVERLAP for value: TIME_OFF_OVERLAP
             /// </summary>
             [EnumMember(Value = "TIME_OFF_OVERLAP")]
-            TIMEOFFOVERLAP = 4,
+            TIMEOFFOVERLAP = 5,
+
+            /// <summary>
+            /// Enum CALENDAROVERLAP for value: CALENDAR_OVERLAP
+            /// </summary>
+            [EnumMember(Value = "CALENDAR_OVERLAP")]
+            CALENDAROVERLAP = 6,
 
             /// <summary>
             /// Enum VEHICLECONFLICT for value: VEHICLE_CONFLICT
             /// </summary>
             [EnumMember(Value = "VEHICLE_CONFLICT")]
-            VEHICLECONFLICT = 5
+            VEHICLECONFLICT = 7,
+
+            /// <summary>
+            /// Enum AFTERHOURS for value: AFTER_HOURS
+            /// </summary>
+            [EnumMember(Value = "AFTER_HOURS")]
+            AFTERHOURS = 8
         }
 
 
         /// <summary>
-        /// Warning kind: TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | VEHICLE_CONFLICT.
+        /// Warning kind: MOVED_OUTSIDE_WINDOW | TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | CALENDAR_OVERLAP | VEHICLE_CONFLICT | AFTER_HOURS.  CALENDAR_OVERLAP is a SEPARATE value from TIME_OFF_OVERLAP on purpose: approved time off is a record the coordinator can open, a personal calendar event is one we cannot see at all.
         /// </summary>
-        /// <value>Warning kind: TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | VEHICLE_CONFLICT.</value>
+        /// <value>Warning kind: MOVED_OUTSIDE_WINDOW | TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | CALENDAR_OVERLAP | VEHICLE_CONFLICT | AFTER_HOURS.  CALENDAR_OVERLAP is a SEPARATE value from TIME_OFF_OVERLAP on purpose: approved time off is a record the coordinator can open, a personal calendar event is one we cannot see at all.</value>
         [DataMember(Name = "code", EmitDefaultValue = false)]
         public CodeEnum? Code { get; set; }
         /// <summary>
-        /// Machine cause, TECH_NOT_FEASIBLE only: cannot_arrive_in_time (see earliest_feasible_at) | missing_required_skills | not_available_today | not_lead_tier.
+        /// Machine cause, TECH_NOT_FEASIBLE only. Blockers[0].kind, or not_available_today when the diagnosis was unavailable. EXTEND-ONLY: a client switching on this MUST carry a default branch.  calendar_conflict is the one value NOT in smartassign.BlockerKind: it is raised by the crew-assign path, never by ExplainInfeasibility, so it never appears in Blockers. A busy window on the technician&#39;s own PERSONAL calendar covers the visit. It is kept separate from on_time_off because approved leave is a record the coordinator can open and weigh, while this one is the obstacle we deliberately cannot see, so the action is a phone call. It may arrive alongside earliest_feasible_at.
         /// </summary>
-        /// <value>Machine cause, TECH_NOT_FEASIBLE only: cannot_arrive_in_time (see earliest_feasible_at) | missing_required_skills | not_available_today | not_lead_tier.</value>
+        /// <value>Machine cause, TECH_NOT_FEASIBLE only. Blockers[0].kind, or not_available_today when the diagnosis was unavailable. EXTEND-ONLY: a client switching on this MUST carry a default branch.  calendar_conflict is the one value NOT in smartassign.BlockerKind: it is raised by the crew-assign path, never by ExplainInfeasibility, so it never appears in Blockers. A busy window on the technician&#39;s own PERSONAL calendar covers the visit. It is kept separate from on_time_off because approved leave is a record the coordinator can open and weigh, while this one is the obstacle we deliberately cannot see, so the action is a phone call. It may arrive alongside earliest_feasible_at.</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum ReasonEnum
         {
             /// <summary>
-            /// Enum CannotArriveInTime for value: cannot_arrive_in_time
+            /// Enum OutsideServiceArea for value: outside_service_area
             /// </summary>
-            [EnumMember(Value = "cannot_arrive_in_time")]
-            CannotArriveInTime = 1,
+            [EnumMember(Value = "outside_service_area")]
+            OutsideServiceArea = 1,
 
             /// <summary>
             /// Enum MissingRequiredSkills for value: missing_required_skills
@@ -97,43 +115,103 @@ namespace Crisphive.Model
             MissingRequiredSkills = 2,
 
             /// <summary>
-            /// Enum NotAvailableToday for value: not_available_today
-            /// </summary>
-            [EnumMember(Value = "not_available_today")]
-            NotAvailableToday = 3,
-
-            /// <summary>
             /// Enum NotLeadTier for value: not_lead_tier
             /// </summary>
             [EnumMember(Value = "not_lead_tier")]
-            NotLeadTier = 4
+            NotLeadTier = 3,
+
+            /// <summary>
+            /// Enum NoWorkingDay for value: no_working_day
+            /// </summary>
+            [EnumMember(Value = "no_working_day")]
+            NoWorkingDay = 4,
+
+            /// <summary>
+            /// Enum OnTimeOff for value: on_time_off
+            /// </summary>
+            [EnumMember(Value = "on_time_off")]
+            OnTimeOff = 5,
+
+            /// <summary>
+            /// Enum OffShift for value: off_shift
+            /// </summary>
+            [EnumMember(Value = "off_shift")]
+            OffShift = 6,
+
+            /// <summary>
+            /// Enum Occupied for value: occupied
+            /// </summary>
+            [EnumMember(Value = "occupied")]
+            Occupied = 7,
+
+            /// <summary>
+            /// Enum VisitTooLong for value: visit_too_long
+            /// </summary>
+            [EnumMember(Value = "visit_too_long")]
+            VisitTooLong = 8,
+
+            /// <summary>
+            /// Enum CannotArriveInTime for value: cannot_arrive_in_time
+            /// </summary>
+            [EnumMember(Value = "cannot_arrive_in_time")]
+            CannotArriveInTime = 9,
+
+            /// <summary>
+            /// Enum CalendarConflict for value: calendar_conflict
+            /// </summary>
+            [EnumMember(Value = "calendar_conflict")]
+            CalendarConflict = 10,
+
+            /// <summary>
+            /// Enum NotAvailableToday for value: not_available_today
+            /// </summary>
+            [EnumMember(Value = "not_available_today")]
+            NotAvailableToday = 11
         }
 
 
         /// <summary>
-        /// Machine cause, TECH_NOT_FEASIBLE only: cannot_arrive_in_time (see earliest_feasible_at) | missing_required_skills | not_available_today | not_lead_tier.
+        /// Machine cause, TECH_NOT_FEASIBLE only. Blockers[0].kind, or not_available_today when the diagnosis was unavailable. EXTEND-ONLY: a client switching on this MUST carry a default branch.  calendar_conflict is the one value NOT in smartassign.BlockerKind: it is raised by the crew-assign path, never by ExplainInfeasibility, so it never appears in Blockers. A busy window on the technician&#39;s own PERSONAL calendar covers the visit. It is kept separate from on_time_off because approved leave is a record the coordinator can open and weigh, while this one is the obstacle we deliberately cannot see, so the action is a phone call. It may arrive alongside earliest_feasible_at.
         /// </summary>
-        /// <value>Machine cause, TECH_NOT_FEASIBLE only: cannot_arrive_in_time (see earliest_feasible_at) | missing_required_skills | not_available_today | not_lead_tier.</value>
+        /// <value>Machine cause, TECH_NOT_FEASIBLE only. Blockers[0].kind, or not_available_today when the diagnosis was unavailable. EXTEND-ONLY: a client switching on this MUST carry a default branch.  calendar_conflict is the one value NOT in smartassign.BlockerKind: it is raised by the crew-assign path, never by ExplainInfeasibility, so it never appears in Blockers. A busy window on the technician&#39;s own PERSONAL calendar covers the visit. It is kept separate from on_time_off because approved leave is a record the coordinator can open and weigh, while this one is the obstacle we deliberately cannot see, so the action is a phone call. It may arrive alongside earliest_feasible_at.</value>
         [DataMember(Name = "reason", EmitDefaultValue = false)]
         public ReasonEnum? Reason { get; set; }
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestMoveWarning" /> class.
         /// </summary>
-        /// <param name="code">Warning kind: TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | VEHICLE_CONFLICT..</param>
+        /// <param name="blockers">Every hard filter that refused the technician, most-structural first (TECH_NOT_FEASIBLE only). blockers[0] is the row Reason is derived from..</param>
+        /// <param name="code">Warning kind: MOVED_OUTSIDE_WINDOW | TECH_NOT_FEASIBLE | PUSHED_OUTSIDE_WINDOW | OVERTIME | TIME_OFF_OVERLAP | CALENDAR_OVERLAP | VEHICLE_CONFLICT | AFTER_HOURS.  CALENDAR_OVERLAP is a SEPARATE value from TIME_OFF_OVERLAP on purpose: approved time off is a record the coordinator can open, a personal calendar event is one we cannot see at all..</param>
+        /// <param name="customerWindow">MOVED_OUTSIDE_WINDOW only: the customer-confirmed business-local ranges the job was booked into, so the board can show what the customer requested next to the override warning..</param>
         /// <param name="earliestFeasibleAt">First same-day time the target technician CAN be on site (UTC) — only with reason&#x3D;cannot_arrive_in_time; suggest it as the drop slot..</param>
-        /// <param name="jobId">The displaced job this warning is about (per-job warnings only)..</param>
+        /// <param name="jobId">The job this warning is about (per-job warnings only)..</param>
         /// <param name="message">Human-readable explanation..</param>
         /// <param name="minutes">OVERTIME only: the largest overrun in minutes past the working-day end. Omitted otherwise..</param>
-        /// <param name="reason">Machine cause, TECH_NOT_FEASIBLE only: cannot_arrive_in_time (see earliest_feasible_at) | missing_required_skills | not_available_today | not_lead_tier..</param>
-        public JobRequestMoveWarning(CodeEnum? code = default(CodeEnum?), DateTime earliestFeasibleAt = default(DateTime), Guid jobId = default(Guid), string message = default(string), int minutes = default(int), ReasonEnum? reason = default(ReasonEnum?))
+        /// <param name="reason">Machine cause, TECH_NOT_FEASIBLE only. Blockers[0].kind, or not_available_today when the diagnosis was unavailable. EXTEND-ONLY: a client switching on this MUST carry a default branch.  calendar_conflict is the one value NOT in smartassign.BlockerKind: it is raised by the crew-assign path, never by ExplainInfeasibility, so it never appears in Blockers. A busy window on the technician&#39;s own PERSONAL calendar covers the visit. It is kept separate from on_time_off because approved leave is a record the coordinator can open and weigh, while this one is the obstacle we deliberately cannot see, so the action is a phone call. It may arrive alongside earliest_feasible_at..</param>
+        public JobRequestMoveWarning(List<JobRequestBlocker> blockers = default(List<JobRequestBlocker>), CodeEnum? code = default(CodeEnum?), List<JobDateBusinessRange> customerWindow = default(List<JobDateBusinessRange>), DateTime earliestFeasibleAt = default(DateTime), Guid jobId = default(Guid), string message = default(string), int minutes = default(int), ReasonEnum? reason = default(ReasonEnum?))
         {
+            this.Blockers = blockers;
             this.Code = code;
+            this.CustomerWindow = customerWindow;
             this.EarliestFeasibleAt = earliestFeasibleAt;
             this.JobId = jobId;
             this.Message = message;
             this.Minutes = minutes;
             this.Reason = reason;
         }
+
+        /// <summary>
+        /// Every hard filter that refused the technician, most-structural first (TECH_NOT_FEASIBLE only). blockers[0] is the row Reason is derived from.
+        /// </summary>
+        /// <value>Every hard filter that refused the technician, most-structural first (TECH_NOT_FEASIBLE only). blockers[0] is the row Reason is derived from.</value>
+        [DataMember(Name = "blockers", EmitDefaultValue = false)]
+        public List<JobRequestBlocker> Blockers { get; set; }
+
+        /// <summary>
+        /// MOVED_OUTSIDE_WINDOW only: the customer-confirmed business-local ranges the job was booked into, so the board can show what the customer requested next to the override warning.
+        /// </summary>
+        /// <value>MOVED_OUTSIDE_WINDOW only: the customer-confirmed business-local ranges the job was booked into, so the board can show what the customer requested next to the override warning.</value>
+        [DataMember(Name = "customer_window", EmitDefaultValue = false)]
+        public List<JobDateBusinessRange> CustomerWindow { get; set; }
 
         /// <summary>
         /// First same-day time the target technician CAN be on site (UTC) — only with reason&#x3D;cannot_arrive_in_time; suggest it as the drop slot.
@@ -143,9 +221,9 @@ namespace Crisphive.Model
         public DateTime EarliestFeasibleAt { get; set; }
 
         /// <summary>
-        /// The displaced job this warning is about (per-job warnings only).
+        /// The job this warning is about (per-job warnings only).
         /// </summary>
-        /// <value>The displaced job this warning is about (per-job warnings only).</value>
+        /// <value>The job this warning is about (per-job warnings only).</value>
         [DataMember(Name = "job_id", EmitDefaultValue = false)]
         public Guid JobId { get; set; }
 
@@ -171,7 +249,9 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestMoveWarning {\n");
+            sb.Append("  Blockers: ").Append(Blockers).Append("\n");
             sb.Append("  Code: ").Append(Code).Append("\n");
+            sb.Append("  CustomerWindow: ").Append(CustomerWindow).Append("\n");
             sb.Append("  EarliestFeasibleAt: ").Append(EarliestFeasibleAt).Append("\n");
             sb.Append("  JobId: ").Append(JobId).Append("\n");
             sb.Append("  Message: ").Append(Message).Append("\n");

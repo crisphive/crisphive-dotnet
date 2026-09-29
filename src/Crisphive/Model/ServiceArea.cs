@@ -38,6 +38,7 @@ namespace Crisphive.Model
         /// <param name="boundary">GeoJSON polygon boundary of the area; null if no boundary was set..</param>
         /// <param name="businessId">UUID of the business that owns this service area..</param>
         /// <param name="city">City / locality for the area. Empty if unused..</param>
+        /// <param name="country">Country for the area. Empty if unused..</param>
         /// <param name="county">County for the area. Empty if unused..</param>
         /// <param name="createdAt">When the service area was created (RFC3339)..</param>
         /// <param name="description">Free-form description of the area. Empty if none was set..</param>
@@ -45,12 +46,14 @@ namespace Crisphive.Model
         /// <param name="id">Service-area UUID — the stable identifier used in every service-area endpoint..</param>
         /// <param name="name">Service-area display name..</param>
         /// <param name="postalCode">Postal / ZIP code for the area. Empty if unused..</param>
+        /// <param name="stateProvince">State / province for the area. Empty if unused..</param>
         /// <param name="updatedAt">When the service area was last modified (RFC3339)..</param>
-        public ServiceArea(Object boundary = default(Object), Guid businessId = default(Guid), string city = default(string), string county = default(string), DateTime createdAt = default(DateTime), string description = default(string), string district = default(string), Guid id = default(Guid), string name = default(string), string postalCode = default(string), DateTime updatedAt = default(DateTime))
+        public ServiceArea(Object boundary = default(Object), Guid businessId = default(Guid), string city = default(string), string country = default(string), string county = default(string), DateTime createdAt = default(DateTime), string description = default(string), string district = default(string), Guid id = default(Guid), string name = default(string), string postalCode = default(string), string stateProvince = default(string), DateTime updatedAt = default(DateTime))
         {
             this.Boundary = boundary;
             this.BusinessId = businessId;
             this.City = city;
+            this.Country = country;
             this.County = county;
             this.CreatedAt = createdAt;
             this.Description = description;
@@ -58,6 +61,7 @@ namespace Crisphive.Model
             this.Id = id;
             this.Name = name;
             this.PostalCode = postalCode;
+            this.StateProvince = stateProvince;
             this.UpdatedAt = updatedAt;
         }
 
@@ -87,6 +91,16 @@ namespace Crisphive.Model
         */
         [DataMember(Name = "city", EmitDefaultValue = false)]
         public string City { get; set; }
+
+        /// <summary>
+        /// Country for the area. Empty if unused.
+        /// </summary>
+        /// <value>Country for the area. Empty if unused.</value>
+        /*
+        <example>United States</example>
+        */
+        [DataMember(Name = "country", EmitDefaultValue = false)]
+        public string Country { get; set; }
 
         /// <summary>
         /// County for the area. Empty if unused.
@@ -156,6 +170,16 @@ namespace Crisphive.Model
         public string PostalCode { get; set; }
 
         /// <summary>
+        /// State / province for the area. Empty if unused.
+        /// </summary>
+        /// <value>State / province for the area. Empty if unused.</value>
+        /*
+        <example>New York</example>
+        */
+        [DataMember(Name = "state_province", EmitDefaultValue = false)]
+        public string StateProvince { get; set; }
+
+        /// <summary>
         /// When the service area was last modified (RFC3339).
         /// </summary>
         /// <value>When the service area was last modified (RFC3339).</value>
@@ -173,6 +197,7 @@ namespace Crisphive.Model
             sb.Append("  Boundary: ").Append(Boundary).Append("\n");
             sb.Append("  BusinessId: ").Append(BusinessId).Append("\n");
             sb.Append("  City: ").Append(City).Append("\n");
+            sb.Append("  Country: ").Append(Country).Append("\n");
             sb.Append("  County: ").Append(County).Append("\n");
             sb.Append("  CreatedAt: ").Append(CreatedAt).Append("\n");
             sb.Append("  Description: ").Append(Description).Append("\n");
@@ -180,6 +205,7 @@ namespace Crisphive.Model
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  PostalCode: ").Append(PostalCode).Append("\n");
+            sb.Append("  StateProvince: ").Append(StateProvince).Append("\n");
             sb.Append("  UpdatedAt: ").Append(UpdatedAt).Append("\n");
             sb.Append("}\n");
             return sb.ToString();

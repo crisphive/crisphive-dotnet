@@ -35,21 +35,18 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestQuoteRequest" /> class.
         /// </summary>
-        [JsonConstructorAttribute]
-        protected JobRequestQuoteRequest() { }
-        /// <summary>
-        /// Initializes a new instance of the <see cref="JobRequestQuoteRequest" /> class.
-        /// </summary>
         /// <param name="crew">Crew — multi-person plan (tech lead + buddies). Omit / empty &#x3D; single person (lead 100%). When present must have exactly one is_lead and wrench_percent summing to 100. See MULTIPERSON_CREW_DESIGN.md..</param>
         /// <param name="demobilizationMinutes">Demobilization (teardown) minutes added after the work. Optional, min 0..</param>
-        /// <param name="jobDurationMinutes">Hands-on work duration in minutes (man-minutes for a crew job). Required, min 1. (required).</param>
+        /// <param name="force">Schedule the job even when no technician can take it in ANY window the customer asked for (outside working hours, outside every service area, nobody free). Without it that case answers 409 JOB_REQUEST_QUOTE_NOT_SCHEDULABLE with the reason, so the coordinator can agree a different time with the customer first. Send true only after that conversation; the override is recorded in the activity feed..</param>
+        /// <param name="jobDurationMinutes">Hands-on work duration in minutes (man-minutes for a crew job), min 1. On POST /quote it may be OMITTED when the job&#39;s job type carries a default_duration_minutes: the quote then uses the type&#39;s default duration and its default buffers (a buffer you send still wins). No duration and no default answers 400 JOB_REQUEST_QUOTE_INVALID. PATCH /quote always requires it..</param>
         /// <param name="mobilizationMinutes">Mobilization (setup/travel-prep) minutes added before the work. Optional, min 0..</param>
         /// <param name="statusVersion">Optimistic-lock fence: the status_version from your last read. Omitted/0 &#x3D; fence on the row&#39;s current version (no race protection)..</param>
-        public JobRequestQuoteRequest(List<JobRequestCrewMemberInput> crew = default(List<JobRequestCrewMemberInput>), int demobilizationMinutes = default(int), int jobDurationMinutes = default(int), int mobilizationMinutes = default(int), int statusVersion = default(int))
+        public JobRequestQuoteRequest(List<JobRequestCrewMemberInput> crew = default(List<JobRequestCrewMemberInput>), int demobilizationMinutes = default(int), bool force = default(bool), int jobDurationMinutes = default(int), int mobilizationMinutes = default(int), int statusVersion = default(int))
         {
-            this.JobDurationMinutes = jobDurationMinutes;
             this.Crew = crew;
             this.DemobilizationMinutes = demobilizationMinutes;
+            this.Force = force;
+            this.JobDurationMinutes = jobDurationMinutes;
             this.MobilizationMinutes = mobilizationMinutes;
             this.StatusVersion = statusVersion;
         }
@@ -72,13 +69,23 @@ namespace Crisphive.Model
         public int DemobilizationMinutes { get; set; }
 
         /// <summary>
-        /// Hands-on work duration in minutes (man-minutes for a crew job). Required, min 1.
+        /// Schedule the job even when no technician can take it in ANY window the customer asked for (outside working hours, outside every service area, nobody free). Without it that case answers 409 JOB_REQUEST_QUOTE_NOT_SCHEDULABLE with the reason, so the coordinator can agree a different time with the customer first. Send true only after that conversation; the override is recorded in the activity feed.
         /// </summary>
-        /// <value>Hands-on work duration in minutes (man-minutes for a crew job). Required, min 1.</value>
+        /// <value>Schedule the job even when no technician can take it in ANY window the customer asked for (outside working hours, outside every service area, nobody free). Without it that case answers 409 JOB_REQUEST_QUOTE_NOT_SCHEDULABLE with the reason, so the coordinator can agree a different time with the customer first. Send true only after that conversation; the override is recorded in the activity feed.</value>
+        /*
+        <example>false</example>
+        */
+        [DataMember(Name = "force", EmitDefaultValue = true)]
+        public bool Force { get; set; }
+
+        /// <summary>
+        /// Hands-on work duration in minutes (man-minutes for a crew job), min 1. On POST /quote it may be OMITTED when the job&#39;s job type carries a default_duration_minutes: the quote then uses the type&#39;s default duration and its default buffers (a buffer you send still wins). No duration and no default answers 400 JOB_REQUEST_QUOTE_INVALID. PATCH /quote always requires it.
+        /// </summary>
+        /// <value>Hands-on work duration in minutes (man-minutes for a crew job), min 1. On POST /quote it may be OMITTED when the job&#39;s job type carries a default_duration_minutes: the quote then uses the type&#39;s default duration and its default buffers (a buffer you send still wins). No duration and no default answers 400 JOB_REQUEST_QUOTE_INVALID. PATCH /quote always requires it.</value>
         /*
         <example>120</example>
         */
-        [DataMember(Name = "job_duration_minutes", IsRequired = true, EmitDefaultValue = true)]
+        [DataMember(Name = "job_duration_minutes", EmitDefaultValue = false)]
         public int JobDurationMinutes { get; set; }
 
         /// <summary>
@@ -111,6 +118,7 @@ namespace Crisphive.Model
             sb.Append("class JobRequestQuoteRequest {\n");
             sb.Append("  Crew: ").Append(Crew).Append("\n");
             sb.Append("  DemobilizationMinutes: ").Append(DemobilizationMinutes).Append("\n");
+            sb.Append("  Force: ").Append(Force).Append("\n");
             sb.Append("  JobDurationMinutes: ").Append(JobDurationMinutes).Append("\n");
             sb.Append("  MobilizationMinutes: ").Append(MobilizationMinutes).Append("\n");
             sb.Append("  StatusVersion: ").Append(StatusVersion).Append("\n");

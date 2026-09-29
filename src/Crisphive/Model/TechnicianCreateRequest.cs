@@ -109,12 +109,13 @@ namespace Crisphive.Model
         /// <param name="jobTitle">Display title (e.g. \&quot;Senior HVAC Technician\&quot;)..</param>
         /// <param name="joinDate">First working day (YYYY-MM-DD)..</param>
         /// <param name="leadIds">Leads this technician is a buddy of (set when creating a buddy; the technician is appended to each lead&#39;s buddy list). Optional; max 50 technician ids..</param>
-        /// <param name="phone">At least one of phone/email is required (identity resolution key)..</param>
+        /// <param name="notify">Whether to send the new member the \&quot;you have been added to {business}\&quot; message (email when an email was supplied, SMS when a phone was, both when both). Omitted or true sends it; false stays silent. Set false for bulk imports so seeding a roster does not text everybody at once..</param>
+        /// <param name="phone">Phone number in E.164 international format: a leading &#x60;+&#x60; and the country code, e.g. &#x60;+16135550188&#x60;. A bare national number (&#x60;6135550188&#x60;) is REJECTED with PHONE_INVALID — there is no default region to guess the country from. At least one of phone/email is required (identity resolution key)..</param>
         /// <param name="serviceAreaIds">Service areas to assign the technician to. Optional; max 50. Discover via GET /service-areas..</param>
         /// <param name="startLocationLat">Explicit day-start latitude in decimal degrees (-90..90); when set it wins over the address geocode..</param>
         /// <param name="startLocationLong">Explicit day-start longitude in decimal degrees (-180..180); when set it wins over the address geocode..</param>
         /// <param name="startLocationType">Where the technician starts their day: home (their address) or office (the business location). Drives the engine&#39;s travel estimates..</param>
-        public TechnicianCreateRequest(TechnicianAddressInput address = default(TechnicianAddressInput), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), string email = default(string), string fullName = default(string), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), List<Guid> leadIds = default(List<Guid>), string phone = default(string), List<Guid> serviceAreaIds = default(List<Guid>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?))
+        public TechnicianCreateRequest(TechnicianAddressInput address = default(TechnicianAddressInput), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), string email = default(string), string fullName = default(string), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), List<Guid> leadIds = default(List<Guid>), bool notify = default(bool), string phone = default(string), List<Guid> serviceAreaIds = default(List<Guid>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?))
         {
             this.BusinessGroupId = businessGroupId;
             // to ensure "fullName" is required (not null)
@@ -130,6 +131,7 @@ namespace Crisphive.Model
             this.JobTitle = jobTitle;
             this.JoinDate = joinDate;
             this.LeadIds = leadIds;
+            this.Notify = notify;
             this.Phone = phone;
             this.ServiceAreaIds = serviceAreaIds;
             this.StartLocationLat = startLocationLat;
@@ -194,9 +196,16 @@ namespace Crisphive.Model
         public List<Guid> LeadIds { get; set; }
 
         /// <summary>
-        /// At least one of phone/email is required (identity resolution key).
+        /// Whether to send the new member the \&quot;you have been added to {business}\&quot; message (email when an email was supplied, SMS when a phone was, both when both). Omitted or true sends it; false stays silent. Set false for bulk imports so seeding a roster does not text everybody at once.
         /// </summary>
-        /// <value>At least one of phone/email is required (identity resolution key).</value>
+        /// <value>Whether to send the new member the \&quot;you have been added to {business}\&quot; message (email when an email was supplied, SMS when a phone was, both when both). Omitted or true sends it; false stays silent. Set false for bulk imports so seeding a roster does not text everybody at once.</value>
+        [DataMember(Name = "notify", EmitDefaultValue = true)]
+        public bool Notify { get; set; }
+
+        /// <summary>
+        /// Phone number in E.164 international format: a leading &#x60;+&#x60; and the country code, e.g. &#x60;+16135550188&#x60;. A bare national number (&#x60;6135550188&#x60;) is REJECTED with PHONE_INVALID — there is no default region to guess the country from. At least one of phone/email is required (identity resolution key).
+        /// </summary>
+        /// <value>Phone number in E.164 international format: a leading &#x60;+&#x60; and the country code, e.g. &#x60;+16135550188&#x60;. A bare national number (&#x60;6135550188&#x60;) is REJECTED with PHONE_INVALID — there is no default region to guess the country from. At least one of phone/email is required (identity resolution key).</value>
         [DataMember(Name = "phone", EmitDefaultValue = false)]
         public string Phone { get; set; }
 
@@ -238,6 +247,7 @@ namespace Crisphive.Model
             sb.Append("  JobTitle: ").Append(JobTitle).Append("\n");
             sb.Append("  JoinDate: ").Append(JoinDate).Append("\n");
             sb.Append("  LeadIds: ").Append(LeadIds).Append("\n");
+            sb.Append("  Notify: ").Append(Notify).Append("\n");
             sb.Append("  Phone: ").Append(Phone).Append("\n");
             sb.Append("  ServiceAreaIds: ").Append(ServiceAreaIds).Append("\n");
             sb.Append("  StartLocationLat: ").Append(StartLocationLat).Append("\n");

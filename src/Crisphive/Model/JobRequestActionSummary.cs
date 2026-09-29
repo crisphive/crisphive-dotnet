@@ -77,7 +77,7 @@ namespace Crisphive.Model
         /// <param name="actor">Role expected to fire this action..</param>
         /// <param name="capabilities">Capability slugs declared on the action (e.g. client_location). Omitted when none..</param>
         /// <param name="key">Action key (e.g. quote, confirm_booking, complete, or a custom DYNAMIC action)..</param>
-        /// <param name="label">Action label, resolved to the request locale..</param>
+        /// <param name="label">Action label as authored on the workflow (canonical; NOT resolved to the request locale)..</param>
         public JobRequestActionSummary(ActorEnum? actor = default(ActorEnum?), List<string> capabilities = default(List<string>), string key = default(string), string label = default(string))
         {
             this.Actor = actor;
@@ -101,9 +101,9 @@ namespace Crisphive.Model
         public string Key { get; set; }
 
         /// <summary>
-        /// Action label, resolved to the request locale.
+        /// Action label as authored on the workflow (canonical; NOT resolved to the request locale).
         /// </summary>
-        /// <value>Action label, resolved to the request locale.</value>
+        /// <value>Action label as authored on the workflow (canonical; NOT resolved to the request locale).</value>
         [DataMember(Name = "label", EmitDefaultValue = false)]
         public string Label { get; set; }
 

@@ -66,6 +66,51 @@ namespace Crisphive.Model
         [DataMember(Name = "assignment_tier", EmitDefaultValue = false)]
         public AssignmentTierEnum? AssignmentTier { get; set; }
         /// <summary>
+        /// Stable machine key of the role for SYSTEM groups; empty for custom (business-authored) groups. Compare role-specific client behavior against THIS, never against the localized role name.
+        /// </summary>
+        /// <value>Stable machine key of the role for SYSTEM groups; empty for custom (business-authored) groups. Compare role-specific client behavior against THIS, never against the localized role name.</value>
+        [JsonConverter(typeof(StringEnumConverter))]
+        public enum RoleKeyEnum
+        {
+            /// <summary>
+            /// Enum Owner for value: owner
+            /// </summary>
+            [EnumMember(Value = "owner")]
+            Owner = 1,
+
+            /// <summary>
+            /// Enum Administrator for value: administrator
+            /// </summary>
+            [EnumMember(Value = "administrator")]
+            Administrator = 2,
+
+            /// <summary>
+            /// Enum BookingCoordinator for value: booking_coordinator
+            /// </summary>
+            [EnumMember(Value = "booking_coordinator")]
+            BookingCoordinator = 3,
+
+            /// <summary>
+            /// Enum Supervisor for value: supervisor
+            /// </summary>
+            [EnumMember(Value = "supervisor")]
+            Supervisor = 4,
+
+            /// <summary>
+            /// Enum Technician for value: technician
+            /// </summary>
+            [EnumMember(Value = "technician")]
+            Technician = 5
+        }
+
+
+        /// <summary>
+        /// Stable machine key of the role for SYSTEM groups; empty for custom (business-authored) groups. Compare role-specific client behavior against THIS, never against the localized role name.
+        /// </summary>
+        /// <value>Stable machine key of the role for SYSTEM groups; empty for custom (business-authored) groups. Compare role-specific client behavior against THIS, never against the localized role name.</value>
+        [DataMember(Name = "role_key", EmitDefaultValue = false)]
+        public RoleKeyEnum? RoleKey { get; set; }
+        /// <summary>
         /// Where the technician&#39;s day starts: \&quot;home\&quot; (their address) or \&quot;office\&quot; (the business address). Null if unset.
         /// </summary>
         /// <value>Where the technician&#39;s day starts: \&quot;home\&quot; (their address) or \&quot;office\&quot; (the business address). Null if unset.</value>
@@ -116,8 +161,10 @@ namespace Crisphive.Model
         /// <param name="joinDate">Date the technician joined (YYYY-MM-DD); null if unset..</param>
         /// <param name="lastLoginAt">When the technician last logged in (RFC3339); null if never..</param>
         /// <param name="leads">Leads this technician is a buddy of (id + name)..</param>
+        /// <param name="leftAt">Set (RFC3339) only when the member RESIGNED themselves; null otherwise.  It is what separates the two meanings of &#x60;status: \&quot;deactive\&quot;&#x60;: with &#x60;left_at&#x60; set the member chose to leave (\&quot;Đã nghỉ việc\&quot;), with it null the business suspended them (\&quot;Tạm khoá\&quot;). Render them differently — the roster otherwise shows somebody who resigned exactly like somebody who was disciplined. Cleared when they are reactivated..</param>
         /// <param name="phone">Phone number in the form it was supplied; null if not set..</param>
-        /// <param name="role">Resolved role/group name (e.g. \&quot;Technician\&quot;, \&quot;Owner\&quot;)..</param>
+        /// <param name="role">Resolved role/group name, localized to the request locale (e.g. \&quot;Technician\&quot;, \&quot;기술자\&quot;)..</param>
+        /// <param name="roleKey">Stable machine key of the role for SYSTEM groups; empty for custom (business-authored) groups. Compare role-specific client behavior against THIS, never against the localized role name..</param>
         /// <param name="serviceAreas">Service areas this technician is assigned to (id + name)..</param>
         /// <param name="startLocationLat">Start-location latitude in decimal degrees; null if no coordinates are saved..</param>
         /// <param name="startLocationLong">Start-location longitude in decimal degrees; null if no coordinates are saved..</param>
@@ -126,7 +173,7 @@ namespace Crisphive.Model
         /// <param name="updatedAt">When the technician record was last modified (RFC3339)..</param>
         /// <param name="userId">UUID of the underlying user account..</param>
         /// <param name="vehicleIds">UUIDs of the vehicles this technician uses..</param>
-        public Technician(TechnicianAddress address = default(TechnicianAddress), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), Guid businessId = default(Guid), DateTime createdAt = default(DateTime), DateTime deletedAt = default(DateTime), string email = default(string), string fullName = default(string), Guid id = default(Guid), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), DateTime lastLoginAt = default(DateTime), List<TechnicianLeadRef> leads = default(List<TechnicianLeadRef>), string phone = default(string), string role = default(string), List<TechnicianServiceAreaRef> serviceAreas = default(List<TechnicianServiceAreaRef>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?), TechnicianStatus? status = default(TechnicianStatus?), DateTime updatedAt = default(DateTime), Guid userId = default(Guid), List<Guid> vehicleIds = default(List<Guid>))
+        public Technician(TechnicianAddress address = default(TechnicianAddress), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), Guid businessId = default(Guid), DateTime createdAt = default(DateTime), DateTime deletedAt = default(DateTime), string email = default(string), string fullName = default(string), Guid id = default(Guid), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), DateTime lastLoginAt = default(DateTime), List<TechnicianLeadRef> leads = default(List<TechnicianLeadRef>), DateTime leftAt = default(DateTime), string phone = default(string), string role = default(string), RoleKeyEnum? roleKey = default(RoleKeyEnum?), List<TechnicianServiceAreaRef> serviceAreas = default(List<TechnicianServiceAreaRef>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?), TechnicianStatus? status = default(TechnicianStatus?), DateTime updatedAt = default(DateTime), Guid userId = default(Guid), List<Guid> vehicleIds = default(List<Guid>))
         {
             this.Address = address;
             this.AssignmentTier = assignmentTier;
@@ -142,8 +189,10 @@ namespace Crisphive.Model
             this.JoinDate = joinDate;
             this.LastLoginAt = lastLoginAt;
             this.Leads = leads;
+            this.LeftAt = leftAt;
             this.Phone = phone;
             this.Role = role;
+            this.RoleKey = roleKey;
             this.ServiceAreas = serviceAreas;
             this.StartLocationLat = startLocationLat;
             this.StartLocationLong = startLocationLong;
@@ -246,6 +295,13 @@ namespace Crisphive.Model
         public List<TechnicianLeadRef> Leads { get; set; }
 
         /// <summary>
+        /// Set (RFC3339) only when the member RESIGNED themselves; null otherwise.  It is what separates the two meanings of &#x60;status: \&quot;deactive\&quot;&#x60;: with &#x60;left_at&#x60; set the member chose to leave (\&quot;Đã nghỉ việc\&quot;), with it null the business suspended them (\&quot;Tạm khoá\&quot;). Render them differently — the roster otherwise shows somebody who resigned exactly like somebody who was disciplined. Cleared when they are reactivated.
+        /// </summary>
+        /// <value>Set (RFC3339) only when the member RESIGNED themselves; null otherwise.  It is what separates the two meanings of &#x60;status: \&quot;deactive\&quot;&#x60;: with &#x60;left_at&#x60; set the member chose to leave (\&quot;Đã nghỉ việc\&quot;), with it null the business suspended them (\&quot;Tạm khoá\&quot;). Render them differently — the roster otherwise shows somebody who resigned exactly like somebody who was disciplined. Cleared when they are reactivated.</value>
+        [DataMember(Name = "left_at", EmitDefaultValue = false)]
+        public DateTime LeftAt { get; set; }
+
+        /// <summary>
         /// Phone number in the form it was supplied; null if not set.
         /// </summary>
         /// <value>Phone number in the form it was supplied; null if not set.</value>
@@ -253,9 +309,9 @@ namespace Crisphive.Model
         public string Phone { get; set; }
 
         /// <summary>
-        /// Resolved role/group name (e.g. \&quot;Technician\&quot;, \&quot;Owner\&quot;).
+        /// Resolved role/group name, localized to the request locale (e.g. \&quot;Technician\&quot;, \&quot;기술자\&quot;).
         /// </summary>
-        /// <value>Resolved role/group name (e.g. \&quot;Technician\&quot;, \&quot;Owner\&quot;).</value>
+        /// <value>Resolved role/group name, localized to the request locale (e.g. \&quot;Technician\&quot;, \&quot;기술자\&quot;).</value>
         [DataMember(Name = "role", EmitDefaultValue = false)]
         public string Role { get; set; }
 
@@ -323,8 +379,10 @@ namespace Crisphive.Model
             sb.Append("  JoinDate: ").Append(JoinDate).Append("\n");
             sb.Append("  LastLoginAt: ").Append(LastLoginAt).Append("\n");
             sb.Append("  Leads: ").Append(Leads).Append("\n");
+            sb.Append("  LeftAt: ").Append(LeftAt).Append("\n");
             sb.Append("  Phone: ").Append(Phone).Append("\n");
             sb.Append("  Role: ").Append(Role).Append("\n");
+            sb.Append("  RoleKey: ").Append(RoleKey).Append("\n");
             sb.Append("  ServiceAreas: ").Append(ServiceAreas).Append("\n");
             sb.Append("  StartLocationLat: ").Append(StartLocationLat).Append("\n");
             sb.Append("  StartLocationLong: ").Append(StartLocationLong).Append("\n");
