@@ -39,16 +39,18 @@ namespace Crisphive.Model
         /// <param name="confirmed">True when the job is confirmed at scheduled_at with a technician assigned. False means the job exists, quoted and waiting in the coordinator&#39;s queue, and &#x60;refusal&#x60; says why it could not be confirmed..</param>
         /// <param name="customerId">The customer the job is booked for (matched or newly created)..</param>
         /// <param name="customerUrl">The customer&#39;s self-service link for this job..</param>
+        /// <param name="emergency">The P0 dispatch, echoed back. Present whenever the request carried &#x60;emergency&#x60;..</param>
         /// <param name="jobId">The job that was created. Present on every 200 — once booked, a job is never discarded..</param>
         /// <param name="refusal">Why the job is not confirmed. Present only when confirmed is false..</param>
         /// <param name="scheduledAt">Confirmed start (UTC). Present when confirmed..</param>
         /// <param name="shortCode">Human-friendly job code to read back to a caller..</param>
-        public JobRequestBookAndConfirmResponse(Guid assignedTechnicianId = default(Guid), bool confirmed = default(bool), Guid customerId = default(Guid), string customerUrl = default(string), Guid jobId = default(Guid), JobRequestBookAndConfirmRefusal refusal = default(JobRequestBookAndConfirmRefusal), DateTime scheduledAt = default(DateTime), string shortCode = default(string))
+        public JobRequestBookAndConfirmResponse(Guid assignedTechnicianId = default(Guid), bool confirmed = default(bool), Guid customerId = default(Guid), string customerUrl = default(string), JobRequestBookAndConfirmEmergencyResult emergency = default(JobRequestBookAndConfirmEmergencyResult), Guid jobId = default(Guid), JobRequestBookAndConfirmRefusal refusal = default(JobRequestBookAndConfirmRefusal), DateTime scheduledAt = default(DateTime), string shortCode = default(string))
         {
             this.AssignedTechnicianId = assignedTechnicianId;
             this.Confirmed = confirmed;
             this.CustomerId = customerId;
             this.CustomerUrl = customerUrl;
+            this.Emergency = emergency;
             this.JobId = jobId;
             this.Refusal = refusal;
             this.ScheduledAt = scheduledAt;
@@ -82,6 +84,13 @@ namespace Crisphive.Model
         /// <value>The customer&#39;s self-service link for this job.</value>
         [DataMember(Name = "customer_url", EmitDefaultValue = false)]
         public string CustomerUrl { get; set; }
+
+        /// <summary>
+        /// The P0 dispatch, echoed back. Present whenever the request carried &#x60;emergency&#x60;.
+        /// </summary>
+        /// <value>The P0 dispatch, echoed back. Present whenever the request carried &#x60;emergency&#x60;.</value>
+        [DataMember(Name = "emergency", EmitDefaultValue = false)]
+        public JobRequestBookAndConfirmEmergencyResult Emergency { get; set; }
 
         /// <summary>
         /// The job that was created. Present on every 200 — once booked, a job is never discarded.
@@ -123,6 +132,7 @@ namespace Crisphive.Model
             sb.Append("  Confirmed: ").Append(Confirmed).Append("\n");
             sb.Append("  CustomerId: ").Append(CustomerId).Append("\n");
             sb.Append("  CustomerUrl: ").Append(CustomerUrl).Append("\n");
+            sb.Append("  Emergency: ").Append(Emergency).Append("\n");
             sb.Append("  JobId: ").Append(JobId).Append("\n");
             sb.Append("  Refusal: ").Append(Refusal).Append("\n");
             sb.Append("  ScheduledAt: ").Append(ScheduledAt).Append("\n");

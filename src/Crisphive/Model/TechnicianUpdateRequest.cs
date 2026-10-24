@@ -33,9 +33,9 @@ namespace Crisphive.Model
     public partial class TechnicianUpdateRequest : IValidatableObject
     {
         /// <summary>
-        /// Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign).
+        /// Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign). IGNORED (stored empty, no error) for Booking Coordinator, Administrator and Viewer — office roles are never assigned jobs, so moving a member into one of them clears the tier.
         /// </summary>
-        /// <value>Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign).</value>
+        /// <value>Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign). IGNORED (stored empty, no error) for Booking Coordinator, Administrator and Viewer — office roles are never assigned jobs, so moving a member into one of them clears the tier.</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum AssignmentTierEnum
         {
@@ -60,9 +60,9 @@ namespace Crisphive.Model
 
 
         /// <summary>
-        /// Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign).
+        /// Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign). IGNORED (stored empty, no error) for Booking Coordinator, Administrator and Viewer — office roles are never assigned jobs, so moving a member into one of them clears the tier.
         /// </summary>
-        /// <value>Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign).</value>
+        /// <value>Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign). IGNORED (stored empty, no error) for Booking Coordinator, Administrator and Viewer — office roles are never assigned jobs, so moving a member into one of them clears the tier.</value>
         [DataMember(Name = "assignment_tier", EmitDefaultValue = false)]
         public AssignmentTierEnum? AssignmentTier { get; set; }
         /// <summary>
@@ -101,7 +101,7 @@ namespace Crisphive.Model
         /// Initializes a new instance of the <see cref="TechnicianUpdateRequest" /> class.
         /// </summary>
         /// <param name="address">Home address (the day-start point when start_location_type&#x3D;home)..</param>
-        /// <param name="assignmentTier">Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign)..</param>
+        /// <param name="assignmentTier">Crew tier: lead / buddy / float (float &#x3D; excluded from auto crew-assign). IGNORED (stored empty, no error) for Booking Coordinator, Administrator and Viewer — office roles are never assigned jobs, so moving a member into one of them clears the tier..</param>
         /// <param name="businessGroupId">Role group. Discover IDs via GET /permission/groups. (required).</param>
         /// <param name="email">Email address. At least one of phone/email is required..</param>
         /// <param name="fullName">The person&#39;s full display name. Required; max 255 chars. (required).</param>

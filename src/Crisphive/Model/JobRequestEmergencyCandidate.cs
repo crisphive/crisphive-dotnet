@@ -36,6 +36,7 @@ namespace Crisphive.Model
         /// Initializes a new instance of the <see cref="JobRequestEmergencyCandidate" /> class.
         /// </summary>
         /// <param name="bookedMinutes">Minutes of work already booked on this technician that day (workload context)..</param>
+        /// <param name="calendarBusy">True when this technician overlaps a PERSONAL-calendar window and is offered anyway, flagged and sorted last, for you to decide on. Render it as \&quot;has a personal commitment then — phone them before choosing\&quot;, never as a recommendation. The event&#39;s hours are deliberately NOT disclosed: the platform stores no title and the times are a private commitment..</param>
         /// <param name="days">The displaced jobs, grouped per business-local day (same shape as the preview endpoint) — what the coordinator reviews before committing..</param>
         /// <param name="distanceKm">Estimated distance from the tech&#39;s start location to the site, in kilometers..</param>
         /// <param name="fullName">Candidate technician&#39;s full name..</param>
@@ -44,10 +45,11 @@ namespace Crisphive.Model
         /// <param name="totalMoves">How many jobs choosing this tech would push (0 &#x3D; free slot)..</param>
         /// <param name="totalScore">Smart-assign engine ranking score (higher &#x3D; better fit)..</param>
         /// <param name="travelMinutes">ETA estimate in minutes from the tech&#39;s start location to the site — static origin (no live GPS), rank hint not a promise..</param>
-        /// <param name="warnings">Per-technician warnings, e.g. TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting)..</param>
-        public JobRequestEmergencyCandidate(int bookedMinutes = default(int), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), decimal distanceKm = default(decimal), string fullName = default(string), int matchedSkills = default(int), Guid technicianId = default(Guid), int totalMoves = default(int), decimal totalScore = default(decimal), decimal travelMinutes = default(decimal), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
+        /// <param name="warnings">Per-technician warnings: TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting), and CALENDAR_OVERLAP alongside calendar_busy above..</param>
+        public JobRequestEmergencyCandidate(int bookedMinutes = default(int), bool calendarBusy = default(bool), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), decimal distanceKm = default(decimal), string fullName = default(string), int matchedSkills = default(int), Guid technicianId = default(Guid), int totalMoves = default(int), decimal totalScore = default(decimal), decimal travelMinutes = default(decimal), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
         {
             this.BookedMinutes = bookedMinutes;
+            this.CalendarBusy = calendarBusy;
             this.Days = days;
             this.DistanceKm = distanceKm;
             this.FullName = fullName;
@@ -65,6 +67,13 @@ namespace Crisphive.Model
         /// <value>Minutes of work already booked on this technician that day (workload context).</value>
         [DataMember(Name = "booked_minutes", EmitDefaultValue = false)]
         public int BookedMinutes { get; set; }
+
+        /// <summary>
+        /// True when this technician overlaps a PERSONAL-calendar window and is offered anyway, flagged and sorted last, for you to decide on. Render it as \&quot;has a personal commitment then — phone them before choosing\&quot;, never as a recommendation. The event&#39;s hours are deliberately NOT disclosed: the platform stores no title and the times are a private commitment.
+        /// </summary>
+        /// <value>True when this technician overlaps a PERSONAL-calendar window and is offered anyway, flagged and sorted last, for you to decide on. Render it as \&quot;has a personal commitment then — phone them before choosing\&quot;, never as a recommendation. The event&#39;s hours are deliberately NOT disclosed: the platform stores no title and the times are a private commitment.</value>
+        [DataMember(Name = "calendar_busy", EmitDefaultValue = true)]
+        public bool CalendarBusy { get; set; }
 
         /// <summary>
         /// The displaced jobs, grouped per business-local day (same shape as the preview endpoint) — what the coordinator reviews before committing.
@@ -123,9 +132,9 @@ namespace Crisphive.Model
         public decimal TravelMinutes { get; set; }
 
         /// <summary>
-        /// Per-technician warnings, e.g. TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting).
+        /// Per-technician warnings: TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting), and CALENDAR_OVERLAP alongside calendar_busy above.
         /// </summary>
-        /// <value>Per-technician warnings, e.g. TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting).</value>
+        /// <value>Per-technician warnings: TIME_OFF_OVERLAP when this technician is on approved leave at the requested time (only reachable with after_hours_override, which stops leave from rejecting), and CALENDAR_OVERLAP alongside calendar_busy above.</value>
         [DataMember(Name = "warnings", EmitDefaultValue = false)]
         public List<JobRequestMoveWarning> Warnings { get; set; }
 
@@ -138,6 +147,7 @@ namespace Crisphive.Model
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestEmergencyCandidate {\n");
             sb.Append("  BookedMinutes: ").Append(BookedMinutes).Append("\n");
+            sb.Append("  CalendarBusy: ").Append(CalendarBusy).Append("\n");
             sb.Append("  Days: ").Append(Days).Append("\n");
             sb.Append("  DistanceKm: ").Append(DistanceKm).Append("\n");
             sb.Append("  FullName: ").Append(FullName).Append("\n");

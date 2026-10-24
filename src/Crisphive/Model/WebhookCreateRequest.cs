@@ -41,7 +41,7 @@ namespace Crisphive.Model
         /// Initializes a new instance of the <see cref="WebhookCreateRequest" /> class.
         /// </summary>
         /// <param name="description">Optional human label shown in the dashboard..</param>
-        /// <param name="eventTypes">Event types to receive. Empty &#x3D; ALL events. See GET /business/webhooks/event-types..</param>
+        /// <param name="eventTypes">Event types to receive. Empty &#x3D; every event the credential may READ (customer.* needs customers_view, technician.* team_view, job_request.* job_view); naming one it cannot read is WEBHOOK_EVENT_NOT_PERMITTED. See GET /business/webhooks/event-types..</param>
         /// <param name="expiresInDays">Signing-secret lifetime in days. Omit for the 30-day default; 1..365 to choose your own. When it lapses the endpoint stops delivering until you rotate — see POST /business/webhooks/{id}/rotate-secret..</param>
         /// <param name="url">HTTPS callback URL Crisphive will POST events to. Required; absolute http(s). (required).</param>
         public WebhookCreateRequest(string description = default(string), List<string> eventTypes = default(List<string>), int expiresInDays = default(int), string url = default(string))
@@ -68,9 +68,9 @@ namespace Crisphive.Model
         public string Description { get; set; }
 
         /// <summary>
-        /// Event types to receive. Empty &#x3D; ALL events. See GET /business/webhooks/event-types.
+        /// Event types to receive. Empty &#x3D; every event the credential may READ (customer.* needs customers_view, technician.* team_view, job_request.* job_view); naming one it cannot read is WEBHOOK_EVENT_NOT_PERMITTED. See GET /business/webhooks/event-types.
         /// </summary>
-        /// <value>Event types to receive. Empty &#x3D; ALL events. See GET /business/webhooks/event-types.</value>
+        /// <value>Event types to receive. Empty &#x3D; every event the credential may READ (customer.* needs customers_view, technician.* team_view, job_request.* job_view); naming one it cannot read is WEBHOOK_EVENT_NOT_PERMITTED. See GET /business/webhooks/event-types.</value>
         /*
         <example>[&quot;job_request.completed&quot;,&quot;customer.created&quot;]</example>
         */

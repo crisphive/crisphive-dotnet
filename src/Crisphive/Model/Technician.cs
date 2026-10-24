@@ -152,6 +152,9 @@ namespace Crisphive.Model
         /// <param name="buddyIds">UUIDs of this technician&#39;s buddies (the techs they prefer to work alongside)..</param>
         /// <param name="businessGroupId">UUID of the permission group (role) this technician is assigned to..</param>
         /// <param name="businessId">UUID of the business this technician belongs to..</param>
+        /// <param name="calendarNudgeDueAt">Precomputed deadline for the single calendar-connect nudge - - CalendarRequestedAt plus the sweep&#39;s three-day window - - so the dashboard never has to add three days and guess (the &#x60;is_fallback&#x60; / &#x60;token_stale&#x60; convention: the server computes the table state). Omitted, never null, whenever nothing is due: never requested, or already nudged..</param>
+        /// <param name="calendarNudgedAt">Set (RFC3339) once the one-time unanswered-request reminder has been sent (calendarsync.nudge_sweep); omitted otherwise - - either because the technician answered, or because the three-day window has not elapsed yet. The sweep never nudges twice..</param>
+        /// <param name="calendarRequestedAt">Set (RFC3339) when the business asked this technician to connect a personal calendar (calendarsync&#39;s invite flow, CALENDAR_SYNC_DESIGN.md §5); omitted if never asked. This is the ONLY surface that reports it for a technician who has not yet connected - - calendarsync&#39;s own connections list has no row for them at all..</param>
         /// <param name="createdAt">When the technician record was created (RFC3339)..</param>
         /// <param name="deletedAt">Set (RFC3339) only when the technician has been soft-removed; omitted otherwise..</param>
         /// <param name="email">Email address; null if not set..</param>
@@ -173,13 +176,16 @@ namespace Crisphive.Model
         /// <param name="updatedAt">When the technician record was last modified (RFC3339)..</param>
         /// <param name="userId">UUID of the underlying user account..</param>
         /// <param name="vehicleIds">UUIDs of the vehicles this technician uses..</param>
-        public Technician(TechnicianAddress address = default(TechnicianAddress), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), Guid businessId = default(Guid), DateTime createdAt = default(DateTime), DateTime deletedAt = default(DateTime), string email = default(string), string fullName = default(string), Guid id = default(Guid), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), DateTime lastLoginAt = default(DateTime), List<TechnicianLeadRef> leads = default(List<TechnicianLeadRef>), DateTime leftAt = default(DateTime), string phone = default(string), string role = default(string), RoleKeyEnum? roleKey = default(RoleKeyEnum?), List<TechnicianServiceAreaRef> serviceAreas = default(List<TechnicianServiceAreaRef>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?), TechnicianStatus? status = default(TechnicianStatus?), DateTime updatedAt = default(DateTime), Guid userId = default(Guid), List<Guid> vehicleIds = default(List<Guid>))
+        public Technician(TechnicianAddress address = default(TechnicianAddress), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), Guid businessId = default(Guid), DateTime calendarNudgeDueAt = default(DateTime), DateTime calendarNudgedAt = default(DateTime), DateTime calendarRequestedAt = default(DateTime), DateTime createdAt = default(DateTime), DateTime deletedAt = default(DateTime), string email = default(string), string fullName = default(string), Guid id = default(Guid), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), DateTime lastLoginAt = default(DateTime), List<TechnicianLeadRef> leads = default(List<TechnicianLeadRef>), DateTime leftAt = default(DateTime), string phone = default(string), string role = default(string), RoleKeyEnum? roleKey = default(RoleKeyEnum?), List<TechnicianServiceAreaRef> serviceAreas = default(List<TechnicianServiceAreaRef>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?), TechnicianStatus? status = default(TechnicianStatus?), DateTime updatedAt = default(DateTime), Guid userId = default(Guid), List<Guid> vehicleIds = default(List<Guid>))
         {
             this.Address = address;
             this.AssignmentTier = assignmentTier;
             this.BuddyIds = buddyIds;
             this.BusinessGroupId = businessGroupId;
             this.BusinessId = businessId;
+            this.CalendarNudgeDueAt = calendarNudgeDueAt;
+            this.CalendarNudgedAt = calendarNudgedAt;
+            this.CalendarRequestedAt = calendarRequestedAt;
             this.CreatedAt = createdAt;
             this.DeletedAt = deletedAt;
             this.Email = email;
@@ -230,6 +236,27 @@ namespace Crisphive.Model
         /// <value>UUID of the business this technician belongs to.</value>
         [DataMember(Name = "business_id", EmitDefaultValue = false)]
         public Guid BusinessId { get; set; }
+
+        /// <summary>
+        /// Precomputed deadline for the single calendar-connect nudge - - CalendarRequestedAt plus the sweep&#39;s three-day window - - so the dashboard never has to add three days and guess (the &#x60;is_fallback&#x60; / &#x60;token_stale&#x60; convention: the server computes the table state). Omitted, never null, whenever nothing is due: never requested, or already nudged.
+        /// </summary>
+        /// <value>Precomputed deadline for the single calendar-connect nudge - - CalendarRequestedAt plus the sweep&#39;s three-day window - - so the dashboard never has to add three days and guess (the &#x60;is_fallback&#x60; / &#x60;token_stale&#x60; convention: the server computes the table state). Omitted, never null, whenever nothing is due: never requested, or already nudged.</value>
+        [DataMember(Name = "calendar_nudge_due_at", EmitDefaultValue = false)]
+        public DateTime CalendarNudgeDueAt { get; set; }
+
+        /// <summary>
+        /// Set (RFC3339) once the one-time unanswered-request reminder has been sent (calendarsync.nudge_sweep); omitted otherwise - - either because the technician answered, or because the three-day window has not elapsed yet. The sweep never nudges twice.
+        /// </summary>
+        /// <value>Set (RFC3339) once the one-time unanswered-request reminder has been sent (calendarsync.nudge_sweep); omitted otherwise - - either because the technician answered, or because the three-day window has not elapsed yet. The sweep never nudges twice.</value>
+        [DataMember(Name = "calendar_nudged_at", EmitDefaultValue = false)]
+        public DateTime CalendarNudgedAt { get; set; }
+
+        /// <summary>
+        /// Set (RFC3339) when the business asked this technician to connect a personal calendar (calendarsync&#39;s invite flow, CALENDAR_SYNC_DESIGN.md §5); omitted if never asked. This is the ONLY surface that reports it for a technician who has not yet connected - - calendarsync&#39;s own connections list has no row for them at all.
+        /// </summary>
+        /// <value>Set (RFC3339) when the business asked this technician to connect a personal calendar (calendarsync&#39;s invite flow, CALENDAR_SYNC_DESIGN.md §5); omitted if never asked. This is the ONLY surface that reports it for a technician who has not yet connected - - calendarsync&#39;s own connections list has no row for them at all.</value>
+        [DataMember(Name = "calendar_requested_at", EmitDefaultValue = false)]
+        public DateTime CalendarRequestedAt { get; set; }
 
         /// <summary>
         /// When the technician record was created (RFC3339).
@@ -370,6 +397,9 @@ namespace Crisphive.Model
             sb.Append("  BuddyIds: ").Append(BuddyIds).Append("\n");
             sb.Append("  BusinessGroupId: ").Append(BusinessGroupId).Append("\n");
             sb.Append("  BusinessId: ").Append(BusinessId).Append("\n");
+            sb.Append("  CalendarNudgeDueAt: ").Append(CalendarNudgeDueAt).Append("\n");
+            sb.Append("  CalendarNudgedAt: ").Append(CalendarNudgedAt).Append("\n");
+            sb.Append("  CalendarRequestedAt: ").Append(CalendarRequestedAt).Append("\n");
             sb.Append("  CreatedAt: ").Append(CreatedAt).Append("\n");
             sb.Append("  DeletedAt: ").Append(DeletedAt).Append("\n");
             sb.Append("  Email: ").Append(Email).Append("\n");

@@ -33,9 +33,9 @@ namespace Crisphive.Model
     public partial class JobRequestBookAndConfirmRefusal : IValidatableObject
     {
         /// <summary>
-        /// Which step refused: quote or confirm.
+        /// Which step refused: quote, confirm, or dispatch (the P0 cascade).
         /// </summary>
-        /// <value>Which step refused: quote or confirm.</value>
+        /// <value>Which step refused: quote, confirm, or dispatch (the P0 cascade).</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum StageEnum
         {
@@ -49,14 +49,20 @@ namespace Crisphive.Model
             /// Enum Confirm for value: confirm
             /// </summary>
             [EnumMember(Value = "confirm")]
-            Confirm = 2
+            Confirm = 2,
+
+            /// <summary>
+            /// Enum Dispatch for value: dispatch
+            /// </summary>
+            [EnumMember(Value = "dispatch")]
+            Dispatch = 3
         }
 
 
         /// <summary>
-        /// Which step refused: quote or confirm.
+        /// Which step refused: quote, confirm, or dispatch (the P0 cascade).
         /// </summary>
-        /// <value>Which step refused: quote or confirm.</value>
+        /// <value>Which step refused: quote, confirm, or dispatch (the P0 cascade).</value>
         [DataMember(Name = "stage", EmitDefaultValue = false)]
         public StageEnum? Stage { get; set; }
         /// <summary>
@@ -65,7 +71,7 @@ namespace Crisphive.Model
         /// <param name="data">The step&#39;s structured detail (e.g. blockers[], earliest_feasible_at), unchanged..</param>
         /// <param name="errorCode">The step&#39;s stable error code, e.g. JOB_REQUEST_NO_TECHNICIAN_AVAILABLE — same meaning as on quoteJobRequest / confirmJobRequest..</param>
         /// <param name="message">The step&#39;s English default message. Branch on error_code, never on this text..</param>
-        /// <param name="stage">Which step refused: quote or confirm..</param>
+        /// <param name="stage">Which step refused: quote, confirm, or dispatch (the P0 cascade)..</param>
         public JobRequestBookAndConfirmRefusal(Object data = default(Object), string errorCode = default(string), string message = default(string), StageEnum? stage = default(StageEnum?))
         {
             this.Data = data;

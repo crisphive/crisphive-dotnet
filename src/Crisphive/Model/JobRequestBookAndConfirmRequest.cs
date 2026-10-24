@@ -74,24 +74,30 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestBookAndConfirmRequest" /> class.
         /// </summary>
-        /// <param name="address">Service address. REQUIRED with &#x60;customer&#x60;; ignored with &#x60;customer_id&#x60; (the stored customer address is used). Missing coordinates are geocoded..</param>
+        /// <param name="address">Service address. REQUIRED with &#x60;customer&#x60;. OPTIONAL with &#x60;customer_id&#x60;: when sent it is used for THIS JOB and the stored customer address is only the fallback when it is omitted — it is never written back to the customer record. Missing coordinates are geocoded..</param>
         /// <param name="customer">A caller who may or may not exist yet: matched by phone/email against the business&#39;s customers (no duplicate is created for a known caller), created otherwise. Send this OR &#x60;customer_id&#x60;..</param>
         /// <param name="customerId">UUID of an existing customer. Send this OR &#x60;customer&#x60;, not both..</param>
+        /// <param name="demobilizationMinutes">Demobilization (teardown) minutes after the work, min 0 — same rules as mobilization_minutes..</param>
         /// <param name="description">Free-text description of the work. Optional; max 2000 chars..</param>
+        /// <param name="emergency">P0 dispatch. Present only with priority p0 (or a business whose default priority is p0). See the endpoint description..</param>
         /// <param name="jobDurationMinutes">Hands-on work minutes. Optional when the job type has a default_duration_minutes..</param>
         /// <param name="jobTypeId">UUID of the job type: it classifies the job and supplies default_duration_minutes when job_duration_minutes is omitted. Optional: omitted, the business&#39;s DEFAULT job type (is_default, the seeded \&quot;General\&quot;, 60 min + 15 + 15 unless the business changed it) is used..</param>
+        /// <param name="mobilizationMinutes">Mobilization (setup/travel-prep) minutes before the work, min 0 — same meaning as on quoteJobRequest. Optional: omitted, the job type&#39;s default_mobilization_minutes applies when job_duration_minutes is ALSO omitted, and 0 when you sent a duration (an explicit duration is never mixed with the type&#39;s buffers). A value you send always wins. Counted when checking whether a pinned technician_id is free..</param>
         /// <param name="priority">Scheduling priority p0–p3. Optional; omitted &#x3D; the business default..</param>
         /// <param name="scheduledAt">Start time — a BUSINESS-LOCAL wall clock, same rule as confirmJobRequest: canonical &#x60;2026-09-30T10:00:00&#x60;, seconds optional, a space may replace the T; an offset is accepted only when it agrees with the business timezone. Must be in the future..</param>
         /// <param name="skillIds">UUIDs of skills the work needs. Optional; up to 20..</param>
         /// <param name="technicianId">Force a specific lead technician (feasibility still enforced). Omit to let Crisphive pick..</param>
-        public JobRequestBookAndConfirmRequest(InternalJobrequestHttpAddressReq address = default(InternalJobrequestHttpAddressReq), JobRequestBookAndConfirmCustomer customer = default(JobRequestBookAndConfirmCustomer), Guid customerId = default(Guid), string description = default(string), int jobDurationMinutes = default(int), Guid jobTypeId = default(Guid), PriorityEnum? priority = default(PriorityEnum?), DateTime scheduledAt = default(DateTime), List<Guid> skillIds = default(List<Guid>), Guid technicianId = default(Guid))
+        public JobRequestBookAndConfirmRequest(InternalJobrequestHttpAddressReq address = default(InternalJobrequestHttpAddressReq), JobRequestBookAndConfirmCustomer customer = default(JobRequestBookAndConfirmCustomer), Guid customerId = default(Guid), int demobilizationMinutes = default(int), string description = default(string), JobRequestBookAndConfirmEmergency emergency = default(JobRequestBookAndConfirmEmergency), int jobDurationMinutes = default(int), Guid jobTypeId = default(Guid), int mobilizationMinutes = default(int), PriorityEnum? priority = default(PriorityEnum?), DateTime scheduledAt = default(DateTime), List<Guid> skillIds = default(List<Guid>), Guid technicianId = default(Guid))
         {
             this.Address = address;
             this.Customer = customer;
             this.CustomerId = customerId;
+            this.DemobilizationMinutes = demobilizationMinutes;
             this.Description = description;
+            this.Emergency = emergency;
             this.JobDurationMinutes = jobDurationMinutes;
             this.JobTypeId = jobTypeId;
+            this.MobilizationMinutes = mobilizationMinutes;
             this.Priority = priority;
             this.ScheduledAt = scheduledAt;
             this.SkillIds = skillIds;
@@ -99,9 +105,9 @@ namespace Crisphive.Model
         }
 
         /// <summary>
-        /// Service address. REQUIRED with &#x60;customer&#x60;; ignored with &#x60;customer_id&#x60; (the stored customer address is used). Missing coordinates are geocoded.
+        /// Service address. REQUIRED with &#x60;customer&#x60;. OPTIONAL with &#x60;customer_id&#x60;: when sent it is used for THIS JOB and the stored customer address is only the fallback when it is omitted — it is never written back to the customer record. Missing coordinates are geocoded.
         /// </summary>
-        /// <value>Service address. REQUIRED with &#x60;customer&#x60;; ignored with &#x60;customer_id&#x60; (the stored customer address is used). Missing coordinates are geocoded.</value>
+        /// <value>Service address. REQUIRED with &#x60;customer&#x60;. OPTIONAL with &#x60;customer_id&#x60;: when sent it is used for THIS JOB and the stored customer address is only the fallback when it is omitted — it is never written back to the customer record. Missing coordinates are geocoded.</value>
         [DataMember(Name = "address", EmitDefaultValue = false)]
         public InternalJobrequestHttpAddressReq Address { get; set; }
 
@@ -120,11 +126,28 @@ namespace Crisphive.Model
         public Guid CustomerId { get; set; }
 
         /// <summary>
+        /// Demobilization (teardown) minutes after the work, min 0 — same rules as mobilization_minutes.
+        /// </summary>
+        /// <value>Demobilization (teardown) minutes after the work, min 0 — same rules as mobilization_minutes.</value>
+        /*
+        <example>15</example>
+        */
+        [DataMember(Name = "demobilization_minutes", EmitDefaultValue = false)]
+        public int DemobilizationMinutes { get; set; }
+
+        /// <summary>
         /// Free-text description of the work. Optional; max 2000 chars.
         /// </summary>
         /// <value>Free-text description of the work. Optional; max 2000 chars.</value>
         [DataMember(Name = "description", EmitDefaultValue = false)]
         public string Description { get; set; }
+
+        /// <summary>
+        /// P0 dispatch. Present only with priority p0 (or a business whose default priority is p0). See the endpoint description.
+        /// </summary>
+        /// <value>P0 dispatch. Present only with priority p0 (or a business whose default priority is p0). See the endpoint description.</value>
+        [DataMember(Name = "emergency", EmitDefaultValue = false)]
+        public JobRequestBookAndConfirmEmergency Emergency { get; set; }
 
         /// <summary>
         /// Hands-on work minutes. Optional when the job type has a default_duration_minutes.
@@ -142,6 +165,16 @@ namespace Crisphive.Model
         /// <value>UUID of the job type: it classifies the job and supplies default_duration_minutes when job_duration_minutes is omitted. Optional: omitted, the business&#39;s DEFAULT job type (is_default, the seeded \&quot;General\&quot;, 60 min + 15 + 15 unless the business changed it) is used.</value>
         [DataMember(Name = "job_type_id", EmitDefaultValue = false)]
         public Guid JobTypeId { get; set; }
+
+        /// <summary>
+        /// Mobilization (setup/travel-prep) minutes before the work, min 0 — same meaning as on quoteJobRequest. Optional: omitted, the job type&#39;s default_mobilization_minutes applies when job_duration_minutes is ALSO omitted, and 0 when you sent a duration (an explicit duration is never mixed with the type&#39;s buffers). A value you send always wins. Counted when checking whether a pinned technician_id is free.
+        /// </summary>
+        /// <value>Mobilization (setup/travel-prep) minutes before the work, min 0 — same meaning as on quoteJobRequest. Optional: omitted, the job type&#39;s default_mobilization_minutes applies when job_duration_minutes is ALSO omitted, and 0 when you sent a duration (an explicit duration is never mixed with the type&#39;s buffers). A value you send always wins. Counted when checking whether a pinned technician_id is free.</value>
+        /*
+        <example>15</example>
+        */
+        [DataMember(Name = "mobilization_minutes", EmitDefaultValue = false)]
+        public int MobilizationMinutes { get; set; }
 
         /// <summary>
         /// Start time — a BUSINESS-LOCAL wall clock, same rule as confirmJobRequest: canonical &#x60;2026-09-30T10:00:00&#x60;, seconds optional, a space may replace the T; an offset is accepted only when it agrees with the business timezone. Must be in the future.
@@ -175,9 +208,12 @@ namespace Crisphive.Model
             sb.Append("  Address: ").Append(Address).Append("\n");
             sb.Append("  Customer: ").Append(Customer).Append("\n");
             sb.Append("  CustomerId: ").Append(CustomerId).Append("\n");
+            sb.Append("  DemobilizationMinutes: ").Append(DemobilizationMinutes).Append("\n");
             sb.Append("  Description: ").Append(Description).Append("\n");
+            sb.Append("  Emergency: ").Append(Emergency).Append("\n");
             sb.Append("  JobDurationMinutes: ").Append(JobDurationMinutes).Append("\n");
             sb.Append("  JobTypeId: ").Append(JobTypeId).Append("\n");
+            sb.Append("  MobilizationMinutes: ").Append(MobilizationMinutes).Append("\n");
             sb.Append("  Priority: ").Append(Priority).Append("\n");
             sb.Append("  ScheduledAt: ").Append(ScheduledAt).Append("\n");
             sb.Append("  SkillIds: ").Append(SkillIds).Append("\n");
@@ -202,6 +238,12 @@ namespace Crisphive.Model
         /// <returns>Validation Result</returns>
         IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
         {
+            // DemobilizationMinutes (int) minimum
+            if (this.DemobilizationMinutes < (int)0)
+            {
+                yield return new ValidationResult("Invalid value for DemobilizationMinutes, must be a value greater than or equal to 0.", new [] { "DemobilizationMinutes" });
+            }
+
             // Description (string) maxLength
             if (this.Description != null && this.Description.Length > 2000)
             {
@@ -212,6 +254,12 @@ namespace Crisphive.Model
             if (this.JobDurationMinutes < (int)1)
             {
                 yield return new ValidationResult("Invalid value for JobDurationMinutes, must be a value greater than or equal to 1.", new [] { "JobDurationMinutes" });
+            }
+
+            // MobilizationMinutes (int) minimum
+            if (this.MobilizationMinutes < (int)0)
+            {
+                yield return new ValidationResult("Invalid value for MobilizationMinutes, must be a value greater than or equal to 0.", new [] { "MobilizationMinutes" });
             }
 
             yield break;

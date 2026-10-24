@@ -37,11 +37,13 @@ namespace Crisphive.Model
         /// </summary>
         /// <param name="contact">Contact details: address, phone, email, preferred technician, service area..</param>
         /// <param name="profile">Core identity and lifecycle fields..</param>
+        /// <param name="quickbooks">The customer&#39;s QuickBooks Online counterpart; null when this customer is not linked to one, and for every business without the integration..</param>
         /// <param name="spending">Spending aggregates over the trailing 12 months..</param>
-        public Customer(CustomerContact contact = default(CustomerContact), CustomerProfile profile = default(CustomerProfile), CustomerSpending spending = default(CustomerSpending))
+        public Customer(CustomerContact contact = default(CustomerContact), CustomerProfile profile = default(CustomerProfile), CustomerQuickBooksLink quickbooks = default(CustomerQuickBooksLink), CustomerSpending spending = default(CustomerSpending))
         {
             this.Contact = contact;
             this.Profile = profile;
+            this.Quickbooks = quickbooks;
             this.Spending = spending;
         }
 
@@ -60,6 +62,13 @@ namespace Crisphive.Model
         public CustomerProfile Profile { get; set; }
 
         /// <summary>
+        /// The customer&#39;s QuickBooks Online counterpart; null when this customer is not linked to one, and for every business without the integration.
+        /// </summary>
+        /// <value>The customer&#39;s QuickBooks Online counterpart; null when this customer is not linked to one, and for every business without the integration.</value>
+        [DataMember(Name = "quickbooks", EmitDefaultValue = false)]
+        public CustomerQuickBooksLink Quickbooks { get; set; }
+
+        /// <summary>
         /// Spending aggregates over the trailing 12 months.
         /// </summary>
         /// <value>Spending aggregates over the trailing 12 months.</value>
@@ -76,6 +85,7 @@ namespace Crisphive.Model
             sb.Append("class Customer {\n");
             sb.Append("  Contact: ").Append(Contact).Append("\n");
             sb.Append("  Profile: ").Append(Profile).Append("\n");
+            sb.Append("  Quickbooks: ").Append(Quickbooks).Append("\n");
             sb.Append("  Spending: ").Append(Spending).Append("\n");
             sb.Append("}\n");
             return sb.ToString();

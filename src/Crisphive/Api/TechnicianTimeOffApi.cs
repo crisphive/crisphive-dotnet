@@ -51,6 +51,27 @@ namespace Crisphive.Api
         /// <returns>ApiResponse of CreateTechnicianTimeOff200Response</returns>
         ApiResponse<CreateTechnicianTimeOff200Response> CreateTechnicianTimeOffWithHttpInfo(TechnicianTimeOffCreateRequest technicianTimeOffCreateRequest, string? idempotencyKey = default(string?));
         /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day)
+        /// </summary>
+        /// <remarks>
+        /// Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <returns>ResponseEnvelope</returns>
+        ResponseEnvelope DeleteTechnicianTimeOff(string id);
+
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day)
+        /// </summary>
+        /// <remarks>
+        /// Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        ApiResponse<ResponseEnvelope> DeleteTechnicianTimeOffWithHttpInfo(string id);
+        /// <summary>
         /// List time off for a specific technician
         /// </summary>
         /// <remarks>
@@ -119,6 +140,29 @@ namespace Crisphive.Api
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (CreateTechnicianTimeOff200Response)</returns>
         System.Threading.Tasks.Task<ApiResponse<CreateTechnicianTimeOff200Response>> CreateTechnicianTimeOffWithHttpInfoAsync(TechnicianTimeOffCreateRequest technicianTimeOffCreateRequest, string? idempotencyKey = default(string?), System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day)
+        /// </summary>
+        /// <remarks>
+        /// Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        System.Threading.Tasks.Task<ResponseEnvelope> DeleteTechnicianTimeOffAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
+
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day)
+        /// </summary>
+        /// <remarks>
+        /// Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </remarks>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ResponseEnvelope>> DeleteTechnicianTimeOffWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken));
         /// <summary>
         /// List time off for a specific technician
         /// </summary>
@@ -504,6 +548,133 @@ namespace Crisphive.Api
             if (this.ExceptionFactory != null)
             {
                 Exception _exception = this.ExceptionFactory("CreateTechnicianTimeOff", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day) Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <returns>ResponseEnvelope</returns>
+        public ResponseEnvelope DeleteTechnicianTimeOff(string id)
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = DeleteTechnicianTimeOffWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day) Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <returns>ApiResponse of ResponseEnvelope</returns>
+        public Crisphive.Client.ApiResponse<ResponseEnvelope> DeleteTechnicianTimeOffWithHttpInfo(string id)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling TechnicianTimeOffApi->DeleteTechnicianTimeOff");
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ResponseEnvelope>("/technician-time-off/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteTechnicianTimeOff", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day) Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ResponseEnvelope</returns>
+        public async System.Threading.Tasks.Task<ResponseEnvelope> DeleteTechnicianTimeOffAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            Crisphive.Client.ApiResponse<ResponseEnvelope> localVarResponse = await DeleteTechnicianTimeOffWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a technician&#39;s time off (e.g. back from a sick day) Removes a time-off record, in ANY status (pending, approved, rejected or cancelled). This is the \&quot;the technician can come in after all\&quot; call: once an approved record is deleted the technician is bookable again in that window for NEW bookings and schedule moves. It does NOT move any job back — jobs that &#x60;commitAbsenceResolve&#x60; already re-assigned to other technicians stay where they are (their customers may already have been told), and a job flagged as needing attention when the record was created keeps that flag until it is moved or re-assigned. To give the technician work again, book or move jobs onto them explicitly. The record is soft-deleted (it no longer appears in &#x60;GET /technicians/{id}/time-off&#x60;); deleting it again answers &#x60;TIME_OFF_NOT_FOUND&#x60;. A sandbox (&#x60;chsk_test_&#x60;) key can only delete sandbox records — a live record id answers &#x60;TIME_OFF_NOT_FOUND&#x60;, and the reverse holds for a live key.
+        /// </summary>
+        /// <exception cref="Crisphive.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">Time Off ID</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ResponseEnvelope)</returns>
+        public async System.Threading.Tasks.Task<Crisphive.Client.ApiResponse<ResponseEnvelope>> DeleteTechnicianTimeOffWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default(global::System.Threading.CancellationToken))
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new Crisphive.Client.ApiException(400, "Missing required parameter 'id' when calling TechnicianTimeOffApi->DeleteTechnicianTimeOff");
+
+
+            Crisphive.Client.RequestOptions localVarRequestOptions = new Crisphive.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json"
+            };
+
+
+            var localVarContentType = Crisphive.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = Crisphive.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", Crisphive.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (ApiKeyAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ResponseEnvelope>("/technician-time-off/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteTechnicianTimeOff", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

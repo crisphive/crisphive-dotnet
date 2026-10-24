@@ -62,6 +62,7 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestMovePlan" /> class.
         /// </summary>
+        /// <param name="afterHoursOverrideRequired">True on a PREVIEW that lands a p0 single-person job on a day the business does not work, sent without after_hours_override. The plan is shown as the override would place it; to commit it, ask the coordinator whether they have phoned the technician and send after_hours_override&#x3D;true. Always false on a commit (a commit without the flag refuses instead)..</param>
         /// <param name="businessTimezone">IANA timezone the per-day groupings are rendered in..</param>
         /// <param name="crewChanges">Crew-job move: proposed member swaps (current member busy at the new time → auto-replaced by the best same-tier candidate). Committing the plan approves them. Omitted for single-person jobs / no swaps..</param>
         /// <param name="days">Displaced jobs grouped per business-local calendar day..</param>
@@ -75,8 +76,9 @@ namespace Crisphive.Model
         /// <param name="technicianId">UUID of the technician the job lands on..</param>
         /// <param name="totalMoves">Number of displaced jobs pushed to a later window..</param>
         /// <param name="warnings">Non-blocking consequences the coordinator accepts by committing..</param>
-        public JobRequestMovePlan(string businessTimezone = default(string), List<JobRequestCrewChange> crewChanges = default(List<JobRequestCrewChange>), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), Guid jobId = default(Guid), List<JobRequestMoveMember> members = default(List<JobRequestMoveMember>), ModeEnum? mode = default(ModeEnum?), DateTime newEnd = default(DateTime), DateTime newStart = default(DateTime), Guid previousTechnicianId = default(Guid), string shortCode = default(string), Guid technicianId = default(Guid), int totalMoves = default(int), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
+        public JobRequestMovePlan(bool afterHoursOverrideRequired = default(bool), string businessTimezone = default(string), List<JobRequestCrewChange> crewChanges = default(List<JobRequestCrewChange>), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), Guid jobId = default(Guid), List<JobRequestMoveMember> members = default(List<JobRequestMoveMember>), ModeEnum? mode = default(ModeEnum?), DateTime newEnd = default(DateTime), DateTime newStart = default(DateTime), Guid previousTechnicianId = default(Guid), string shortCode = default(string), Guid technicianId = default(Guid), int totalMoves = default(int), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
         {
+            this.AfterHoursOverrideRequired = afterHoursOverrideRequired;
             this.BusinessTimezone = businessTimezone;
             this.CrewChanges = crewChanges;
             this.Days = days;
@@ -91,6 +93,13 @@ namespace Crisphive.Model
             this.TotalMoves = totalMoves;
             this.Warnings = warnings;
         }
+
+        /// <summary>
+        /// True on a PREVIEW that lands a p0 single-person job on a day the business does not work, sent without after_hours_override. The plan is shown as the override would place it; to commit it, ask the coordinator whether they have phoned the technician and send after_hours_override&#x3D;true. Always false on a commit (a commit without the flag refuses instead).
+        /// </summary>
+        /// <value>True on a PREVIEW that lands a p0 single-person job on a day the business does not work, sent without after_hours_override. The plan is shown as the override would place it; to commit it, ask the coordinator whether they have phoned the technician and send after_hours_override&#x3D;true. Always false on a commit (a commit without the flag refuses instead).</value>
+        [DataMember(Name = "after_hours_override_required", EmitDefaultValue = true)]
+        public bool AfterHoursOverrideRequired { get; set; }
 
         /// <summary>
         /// IANA timezone the per-day groupings are rendered in.
@@ -184,6 +193,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestMovePlan {\n");
+            sb.Append("  AfterHoursOverrideRequired: ").Append(AfterHoursOverrideRequired).Append("\n");
             sb.Append("  BusinessTimezone: ").Append(BusinessTimezone).Append("\n");
             sb.Append("  CrewChanges: ").Append(CrewChanges).Append("\n");
             sb.Append("  Days: ").Append(Days).Append("\n");

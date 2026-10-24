@@ -66,7 +66,7 @@ namespace Crisphive.Model
         /// <param name="candidates">Technicians ranked fastest-arrival first; each carries its displacement preview..</param>
         /// <param name="crewRecommendation">Historical crew-size suggestion (FR-1) — ALWAYS advisory; confirm or override before dispatch. sample_size&#x3D;0 &#x3D; no history, size defaults to 1..</param>
         /// <param name="emergencyEnd">Emergency visit window end (UTC) — start + the quoted visit duration..</param>
-        /// <param name="emergencyJobId">ID of the P0 job being placed..</param>
+        /// <param name="emergencyJobId">ID of the P0 job being placed. Absent for a probe - - a &#x60;job&#x60; that does not exist yet..</param>
         /// <param name="emergencyStart">Emergency visit window start (UTC)..</param>
         /// <param name="mode">Reschedule mode the displacement previews assume (overtime | next_day)..</param>
         public JobRequestEmergencyCandidates(string businessTimezone = default(string), List<JobRequestEmergencyCandidate> candidates = default(List<JobRequestEmergencyCandidate>), JobRequestCrewRecommendation crewRecommendation = default(JobRequestCrewRecommendation), DateTime emergencyEnd = default(DateTime), Guid emergencyJobId = default(Guid), DateTime emergencyStart = default(DateTime), ModeEnum? mode = default(ModeEnum?))
@@ -109,9 +109,9 @@ namespace Crisphive.Model
         public DateTime EmergencyEnd { get; set; }
 
         /// <summary>
-        /// ID of the P0 job being placed.
+        /// ID of the P0 job being placed. Absent for a probe - - a &#x60;job&#x60; that does not exist yet.
         /// </summary>
-        /// <value>ID of the P0 job being placed.</value>
+        /// <value>ID of the P0 job being placed. Absent for a probe - - a &#x60;job&#x60; that does not exist yet.</value>
         [DataMember(Name = "emergency_job_id", EmitDefaultValue = false)]
         public Guid EmergencyJobId { get; set; }
 

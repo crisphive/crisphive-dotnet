@@ -62,10 +62,11 @@ namespace Crisphive.Model
         /// <summary>
         /// Initializes a new instance of the <see cref="JobRequestEmergencyPlan" /> class.
         /// </summary>
+        /// <param name="afterHoursOverrideRequired">True on a PREVIEW onto a day the business does not work, sent without after_hours_override. The cascade is shown as the override would place it; to commit, confirm the coordinator has phoned the technician and send after_hours_override&#x3D;true. Always false on a commit..</param>
         /// <param name="businessTimezone">IANA timezone the per-day groupings are rendered in..</param>
         /// <param name="days">Pushed jobs grouped per business-local calendar day..</param>
         /// <param name="emergencyEnd">Emergency visit window end (UTC) — start + the quoted visit duration (job + mobilization + demobilization)..</param>
-        /// <param name="emergencyJobId">ID of the inserted P0 job..</param>
+        /// <param name="emergencyJobId">ID of the inserted P0 job. Absent for a probe - - a &#x60;job&#x60; that does not exist yet..</param>
         /// <param name="emergencyStart">Emergency visit window start (UTC)..</param>
         /// <param name="mode">Cascade mode the plan assumed (overtime | next_day)..</param>
         /// <param name="reassignFallbacks">ReassignFallbacks: one entry per displaced job that reassign mode could NOT re-staff, and therefore left in days[].moves[] to be rescheduled. Empty in reschedule mode. Read this INSTEAD of inferring \&quot;nobody was free\&quot; from an empty reassignments[] — the two are different states (no fallbacks + empty reassignments means nothing was displaced at all)..</param>
@@ -73,8 +74,9 @@ namespace Crisphive.Model
         /// <param name="technicianId">Technician the emergency lands on..</param>
         /// <param name="totalMoves">Number of displaced jobs pushed to a later window..</param>
         /// <param name="warnings">Non-blocking consequences the coordinator accepts by committing (TIME_OFF_OVERLAP per displaced job landing in the tech&#39;s approved leave, CALENDAR_OVERLAP per displaced job landing on a personal calendar event)..</param>
-        public JobRequestEmergencyPlan(string businessTimezone = default(string), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), DateTime emergencyEnd = default(DateTime), Guid emergencyJobId = default(Guid), DateTime emergencyStart = default(DateTime), ModeEnum? mode = default(ModeEnum?), List<JobRequestReassignFallback> reassignFallbacks = default(List<JobRequestReassignFallback>), List<JobRequestRescheduleReassignment> reassignments = default(List<JobRequestRescheduleReassignment>), Guid technicianId = default(Guid), int totalMoves = default(int), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
+        public JobRequestEmergencyPlan(bool afterHoursOverrideRequired = default(bool), string businessTimezone = default(string), List<JobRequestRescheduleDay> days = default(List<JobRequestRescheduleDay>), DateTime emergencyEnd = default(DateTime), Guid emergencyJobId = default(Guid), DateTime emergencyStart = default(DateTime), ModeEnum? mode = default(ModeEnum?), List<JobRequestReassignFallback> reassignFallbacks = default(List<JobRequestReassignFallback>), List<JobRequestRescheduleReassignment> reassignments = default(List<JobRequestRescheduleReassignment>), Guid technicianId = default(Guid), int totalMoves = default(int), List<JobRequestMoveWarning> warnings = default(List<JobRequestMoveWarning>))
         {
+            this.AfterHoursOverrideRequired = afterHoursOverrideRequired;
             this.BusinessTimezone = businessTimezone;
             this.Days = days;
             this.EmergencyEnd = emergencyEnd;
@@ -87,6 +89,13 @@ namespace Crisphive.Model
             this.TotalMoves = totalMoves;
             this.Warnings = warnings;
         }
+
+        /// <summary>
+        /// True on a PREVIEW onto a day the business does not work, sent without after_hours_override. The cascade is shown as the override would place it; to commit, confirm the coordinator has phoned the technician and send after_hours_override&#x3D;true. Always false on a commit.
+        /// </summary>
+        /// <value>True on a PREVIEW onto a day the business does not work, sent without after_hours_override. The cascade is shown as the override would place it; to commit, confirm the coordinator has phoned the technician and send after_hours_override&#x3D;true. Always false on a commit.</value>
+        [DataMember(Name = "after_hours_override_required", EmitDefaultValue = true)]
+        public bool AfterHoursOverrideRequired { get; set; }
 
         /// <summary>
         /// IANA timezone the per-day groupings are rendered in.
@@ -110,9 +119,9 @@ namespace Crisphive.Model
         public DateTime EmergencyEnd { get; set; }
 
         /// <summary>
-        /// ID of the inserted P0 job.
+        /// ID of the inserted P0 job. Absent for a probe - - a &#x60;job&#x60; that does not exist yet.
         /// </summary>
-        /// <value>ID of the inserted P0 job.</value>
+        /// <value>ID of the inserted P0 job. Absent for a probe - - a &#x60;job&#x60; that does not exist yet.</value>
         [DataMember(Name = "emergency_job_id", EmitDefaultValue = false)]
         public Guid EmergencyJobId { get; set; }
 
@@ -166,6 +175,7 @@ namespace Crisphive.Model
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("class JobRequestEmergencyPlan {\n");
+            sb.Append("  AfterHoursOverrideRequired: ").Append(AfterHoursOverrideRequired).Append("\n");
             sb.Append("  BusinessTimezone: ").Append(BusinessTimezone).Append("\n");
             sb.Append("  Days: ").Append(Days).Append("\n");
             sb.Append("  EmergencyEnd: ").Append(EmergencyEnd).Append("\n");

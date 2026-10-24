@@ -33,9 +33,9 @@ namespace Crisphive.Model
     public partial class TechnicianCreateRequest : IValidatableObject
     {
         /// <summary>
-        /// Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign).
+        /// Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign). IGNORED — stored empty, no error — when the role is Booking Coordinator, Administrator or Viewer: office roles are never assigned jobs. Technician, Owner, Supervisor and custom roles keep the tier.
         /// </summary>
-        /// <value>Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign).</value>
+        /// <value>Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign). IGNORED — stored empty, no error — when the role is Booking Coordinator, Administrator or Viewer: office roles are never assigned jobs. Technician, Owner, Supervisor and custom roles keep the tier.</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum AssignmentTierEnum
         {
@@ -60,9 +60,9 @@ namespace Crisphive.Model
 
 
         /// <summary>
-        /// Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign).
+        /// Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign). IGNORED — stored empty, no error — when the role is Booking Coordinator, Administrator or Viewer: office roles are never assigned jobs. Technician, Owner, Supervisor and custom roles keep the tier.
         /// </summary>
-        /// <value>Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign).</value>
+        /// <value>Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign). IGNORED — stored empty, no error — when the role is Booking Coordinator, Administrator or Viewer: office roles are never assigned jobs. Technician, Owner, Supervisor and custom roles keep the tier.</value>
         [DataMember(Name = "assignment_tier", EmitDefaultValue = false)]
         public AssignmentTierEnum? AssignmentTier { get; set; }
         /// <summary>
@@ -101,9 +101,9 @@ namespace Crisphive.Model
         /// Initializes a new instance of the <see cref="TechnicianCreateRequest" /> class.
         /// </summary>
         /// <param name="address">Home address (the day-start point when start_location_type&#x3D;home)..</param>
-        /// <param name="assignmentTier">Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign)..</param>
+        /// <param name="assignmentTier">Crew tier the matching engine assigns by: lead (can head a job), buddy (crew helper), float (excluded from auto crew-assign). IGNORED — stored empty, no error — when the role is Booking Coordinator, Administrator or Viewer: office roles are never assigned jobs. Technician, Owner, Supervisor and custom roles keep the tier..</param>
         /// <param name="buddyIds">Buddies of this technician (set when creating a lead). Optional; max 50 technician ids..</param>
-        /// <param name="businessGroupId">Role group for the new member. Discover IDs via GET /permission/groups (Owner/Administrator groups are rejected in sandbox mode). (required).</param>
+        /// <param name="businessGroupId">Role group for the new member. Optional: omitted or empty assigns the business&#39;s Technician group. To assign another group, copy its ID from the dashboard (Settings → Permissions) or from an existing member&#39;s &#x60;business_group_id&#x60;. Owner/Administrator groups are rejected in sandbox mode and for API-key callers..</param>
         /// <param name="email">Email address. At least one of phone/email is required (identity resolution key)..</param>
         /// <param name="fullName">The person&#39;s full display name. Required; max 255 chars. (required).</param>
         /// <param name="jobTitle">Display title (e.g. \&quot;Senior HVAC Technician\&quot;)..</param>
@@ -117,7 +117,6 @@ namespace Crisphive.Model
         /// <param name="startLocationType">Where the technician starts their day: home (their address) or office (the business location). Drives the engine&#39;s travel estimates..</param>
         public TechnicianCreateRequest(TechnicianAddressInput address = default(TechnicianAddressInput), AssignmentTierEnum? assignmentTier = default(AssignmentTierEnum?), List<Guid> buddyIds = default(List<Guid>), Guid businessGroupId = default(Guid), string email = default(string), string fullName = default(string), string jobTitle = default(string), DateOnly joinDate = default(DateOnly), List<Guid> leadIds = default(List<Guid>), bool notify = default(bool), string phone = default(string), List<Guid> serviceAreaIds = default(List<Guid>), decimal startLocationLat = default(decimal), decimal startLocationLong = default(decimal), StartLocationTypeEnum? startLocationType = default(StartLocationTypeEnum?))
         {
-            this.BusinessGroupId = businessGroupId;
             // to ensure "fullName" is required (not null)
             if (fullName == null)
             {
@@ -127,6 +126,7 @@ namespace Crisphive.Model
             this.Address = address;
             this.AssignmentTier = assignmentTier;
             this.BuddyIds = buddyIds;
+            this.BusinessGroupId = businessGroupId;
             this.Email = email;
             this.JobTitle = jobTitle;
             this.JoinDate = joinDate;
@@ -154,10 +154,10 @@ namespace Crisphive.Model
         public List<Guid> BuddyIds { get; set; }
 
         /// <summary>
-        /// Role group for the new member. Discover IDs via GET /permission/groups (Owner/Administrator groups are rejected in sandbox mode).
+        /// Role group for the new member. Optional: omitted or empty assigns the business&#39;s Technician group. To assign another group, copy its ID from the dashboard (Settings → Permissions) or from an existing member&#39;s &#x60;business_group_id&#x60;. Owner/Administrator groups are rejected in sandbox mode and for API-key callers.
         /// </summary>
-        /// <value>Role group for the new member. Discover IDs via GET /permission/groups (Owner/Administrator groups are rejected in sandbox mode).</value>
-        [DataMember(Name = "business_group_id", IsRequired = true, EmitDefaultValue = true)]
+        /// <value>Role group for the new member. Optional: omitted or empty assigns the business&#39;s Technician group. To assign another group, copy its ID from the dashboard (Settings → Permissions) or from an existing member&#39;s &#x60;business_group_id&#x60;. Owner/Administrator groups are rejected in sandbox mode and for API-key callers.</value>
+        [DataMember(Name = "business_group_id", EmitDefaultValue = false)]
         public Guid BusinessGroupId { get; set; }
 
         /// <summary>

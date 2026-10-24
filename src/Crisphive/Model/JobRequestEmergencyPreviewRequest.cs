@@ -96,18 +96,20 @@ namespace Crisphive.Model
         /// </summary>
         /// <param name="afterHoursOverride">Place this P0 outside working hours / approved time-off — you have phoned the technician and they agreed. Drops the non-working-day rejection; the response then carries an AFTER_HOURS warning. Double-booking, service area, required skills and the lead-tier rule still reject..</param>
         /// <param name="displacementMode">Fate of displaced jobs: reschedule (default — pushed to later windows) or reassign (handed to another feasible technician at their ORIGINAL time; no-capacity jobs fall back to reschedule)..</param>
-        /// <param name="emergencyJobId">ID of the P0 job to insert. (required).</param>
+        /// <param name="emergencyJobId">UUID of the P0 job to insert. Send this OR &#x60;job&#x60;, never both and never neither..</param>
+        /// <param name="job">A job that does not exist yet — the wizard&#39;s read-only preview before anything is written. Send this OR &#x60;emergency_job_id&#x60;..</param>
         /// <param name="mode">Cascade mode: overtime &#x3D; displaced jobs stay same-day (tech works late); next_day &#x3D; overflow rolls to the next working day. (required).</param>
         /// <param name="startAt">Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future. (required).</param>
         /// <param name="technicianId">Target technician (must belong to the business). (required).</param>
-        public JobRequestEmergencyPreviewRequest(bool afterHoursOverride = default(bool), DisplacementModeEnum? displacementMode = default(DisplacementModeEnum?), Guid emergencyJobId = default(Guid), ModeEnum mode = default(ModeEnum), DateTime startAt = default(DateTime), Guid technicianId = default(Guid))
+        public JobRequestEmergencyPreviewRequest(bool afterHoursOverride = default(bool), DisplacementModeEnum? displacementMode = default(DisplacementModeEnum?), Guid emergencyJobId = default(Guid), JobRequestEmergencyInlineJob job = default(JobRequestEmergencyInlineJob), ModeEnum mode = default(ModeEnum), DateTime startAt = default(DateTime), Guid technicianId = default(Guid))
         {
-            this.EmergencyJobId = emergencyJobId;
             this.Mode = mode;
             this.StartAt = startAt;
             this.TechnicianId = technicianId;
             this.AfterHoursOverride = afterHoursOverride;
             this.DisplacementMode = displacementMode;
+            this.EmergencyJobId = emergencyJobId;
+            this.Job = job;
         }
 
         /// <summary>
@@ -118,11 +120,18 @@ namespace Crisphive.Model
         public bool AfterHoursOverride { get; set; }
 
         /// <summary>
-        /// ID of the P0 job to insert.
+        /// UUID of the P0 job to insert. Send this OR &#x60;job&#x60;, never both and never neither.
         /// </summary>
-        /// <value>ID of the P0 job to insert.</value>
-        [DataMember(Name = "emergency_job_id", IsRequired = true, EmitDefaultValue = true)]
+        /// <value>UUID of the P0 job to insert. Send this OR &#x60;job&#x60;, never both and never neither.</value>
+        [DataMember(Name = "emergency_job_id", EmitDefaultValue = false)]
         public Guid EmergencyJobId { get; set; }
+
+        /// <summary>
+        /// A job that does not exist yet — the wizard&#39;s read-only preview before anything is written. Send this OR &#x60;emergency_job_id&#x60;.
+        /// </summary>
+        /// <value>A job that does not exist yet — the wizard&#39;s read-only preview before anything is written. Send this OR &#x60;emergency_job_id&#x60;.</value>
+        [DataMember(Name = "job", EmitDefaultValue = false)]
+        public JobRequestEmergencyInlineJob Job { get; set; }
 
         /// <summary>
         /// Desired start — business-local wall clock. Seconds may be omitted and a space may replace the T; an offset is accepted only when it agrees with the business timezone (a disagreeing one is refused with JOB_REQUEST_INVALID_INPUT rather than guessed). Must be in the future.
@@ -149,6 +158,7 @@ namespace Crisphive.Model
             sb.Append("  AfterHoursOverride: ").Append(AfterHoursOverride).Append("\n");
             sb.Append("  DisplacementMode: ").Append(DisplacementMode).Append("\n");
             sb.Append("  EmergencyJobId: ").Append(EmergencyJobId).Append("\n");
+            sb.Append("  Job: ").Append(Job).Append("\n");
             sb.Append("  Mode: ").Append(Mode).Append("\n");
             sb.Append("  StartAt: ").Append(StartAt).Append("\n");
             sb.Append("  TechnicianId: ").Append(TechnicianId).Append("\n");
